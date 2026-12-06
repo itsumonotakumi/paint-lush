@@ -168,6 +168,21 @@
   color: rgba(43, 47, 92, 0.72);
 }
 
+.pr-settings__version {
+  margin: 0 0 8px;
+  font-size: 17px;
+  font-weight: 700;
+  color: #2b2f5c;
+}
+
+.pr-settings__changes {
+  margin: 0 0 8px;
+  padding-left: 1.2em;
+  font-size: 15px;
+  line-height: 1.6;
+  color: #2b2f5c;
+}
+
 .pr-settings__status {
   min-height: 1.5em;
   margin: 0;

@@ -1,4 +1,5 @@
 import type { IScreen, ScreenContext } from '../../engine/ports';
+import { APP_VERSION } from '../../version';
 
 function createEl(className: string): HTMLDivElement {
   const el = document.createElement('div');
@@ -61,7 +62,11 @@ export function createCreditsScreen(): IScreen {
       note.className = 'pr-credits__note';
       note.textContent = 'すべてオリジナルのそざいです。';
 
-      card.append(game, list, note);
+      const version = document.createElement('p');
+      version.className = 'pr-credits__note pr-credits__version';
+      version.textContent = `バージョン v${APP_VERSION}`;
+
+      card.append(game, list, note, version);
 
       const back = document.createElement('button');
       back.type = 'button';

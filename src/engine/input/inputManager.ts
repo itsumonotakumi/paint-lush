@@ -20,7 +20,36 @@ export interface InputDeps {
   sensitivity: { mouse: number; stick: number; invertY: boolean };
   /** Optional on-screen controls; read once per poll and merged into actions. */
   touch?: ITouchControls;
+  /**
+   * Optional vertical mouse tuning. `scale` multiplies the pitch delta and
+   * `slackPx` is a backlash band in pixels that absorbs small vertical jitter
+   * before the view starts to tilt. Omitted means raw 1:1 vertical movement.
+   */
+  mouseVertical?: MouseVerticalTuning;
 }
+
+export interface MouseVerticalTuning {
+  scale: number;
+  slackPx: number;
+}
+
+/**
+ * Tuning used in matches: vertical mouse movement is halved and the first few
+ * pixels of vertical travel are absorbed, so sweeping sideways no longer
+ * drags the view up and down.
+ */
+export const MOUSE_VERTICAL_TUNING: Readonly<MouseVerticalTuning> = { scale: 0.5, slackPx: 6 };
+
+/**
+ * Arrow keys always move as well as the bound keys, unless the player bound
+ * an arrow to some other action.
+ */
+const ARROW_MOVE_CODES = {
+  forward: 'ArrowUp',
+  back: 'ArrowDown',
+  left: 'ArrowLeft',
+  right: 'ArrowRight',
+} as const;
 
 /** Radial stick deadzone. Values inside it read as zero and are rescaled outside. */
 const STICK_DEADZONE = 0.15;
@@ -117,6 +146,46 @@ export function createInputManager(deps: InputDeps): IInputSource {
   const heldCodes = new Set<string>();
   const boundCodes = new Set<string>(Object.values(bindings));
 
+  // An arrow key moves unless the player assigned it to a different action.
+  const arrowFor = (direction: keyof typeof ARROW_MOVE_CODES): string | null => {
+    const code = ARROW_MOVE_CODES[direction];
+    if (bindings[direction] === code) return null;
+    return boundCodes.has(code) ? null : code;
+  };
+  const arrowForward = arrowFor('forward');
+  const arrowBack = arrowFor('back');
+  const arrowLeft = arrowFor('left');
+  const arrowRight = arrowFor('right');
+  for (const code of [arrowForward, arrowBack, arrowLeft, arrowRight]) {
+    if (code !== null) boundCodes.add(code);
+  }
+  const held = (primary: string, alternate: string | null): boolean =>
+    heldCodes.has(primary) || (alternate !== null && heldCodes.has(alternate));
+
+  const verticalScale = nonNegativeFinite(deps.mouseVertical?.scale ?? 1);
+  const verticalSlack = nonNegativeFinite(deps.mouseVertical?.slackPx ?? 0);
+  /** Position inside the backlash band, in [-verticalSlack, verticalSlack]. */
+  let slackY = 0;
+
+  /**
+   * Feeds vertical pixels through the backlash band and returns the pixels
+   * that pass beyond it. Reversing direction must first cross the band again.
+   */
+  const absorbVertical = (dy: number): number => {
+    if (verticalSlack === 0) return dy;
+    const next = slackY + dy;
+    if (next > verticalSlack) {
+      slackY = verticalSlack;
+      return next - verticalSlack;
+    }
+    if (next < -verticalSlack) {
+      slackY = -verticalSlack;
+      return next + verticalSlack;
+    }
+    slackY = next;
+    return 0;
+  };
+
   const moveStick = { x: 0, y: 0 };
   const lookStick = { x: 0, y: 0 };
 
@@ -141,6 +210,7 @@ export function createInputManager(deps: InputDeps): IInputSource {
       if (!wasPointerLocked) skipNextMouseMove = true;
     } else {
       skipNextMouseMove = false;
+      slackY = 0;
     }
     wasPointerLocked = locked;
     return locked;
@@ -209,7 +279,7 @@ export function createInputManager(deps: InputDeps): IInputSource {
     // A malformed delta invalidates the whole move rather than injecting garbage.
     if (!Number.isFinite(mouse.movementX) || !Number.isFinite(mouse.movementY)) return;
     const movementX = clampMouseDelta(mouse.movementX);
-    const movementY = clampMouseDelta(mouse.movementY);
+    const movementY = absorbVertical(clampMouseDelta(mouse.movementY)) * verticalScale;
     const mouseSensitivity = nonNegativeFinite(sensitivity.mouse);
     // Screen-down movement looks down; invertY flips the pitch direction.
     const pitchSign = sensitivity.invertY === true ? 1 : -1;
@@ -257,9 +327,9 @@ export function createInputManager(deps: InputDeps): IInputSource {
     syncPointerLock();
 
     const keyboardX =
-      (heldCodes.has(bindings.right) ? 1 : 0) - (heldCodes.has(bindings.left) ? 1 : 0);
+      (held(bindings.right, arrowRight) ? 1 : 0) - (held(bindings.left, arrowLeft) ? 1 : 0);
     const keyboardY =
-      (heldCodes.has(bindings.forward) ? 1 : 0) - (heldCodes.has(bindings.back) ? 1 : 0);
+      (held(bindings.forward, arrowForward) ? 1 : 0) - (held(bindings.back, arrowBack) ? 1 : 0);
     let moveX = keyboardX;
     let moveY = keyboardY;
     const keyboardMagnitude = Math.hypot(moveX, moveY);
@@ -379,6 +449,7 @@ export function createInputManager(deps: InputDeps): IInputSource {
    */
   const reset = (): void => {
     heldCodes.clear();
+    slackY = 0;
     lookX = 0;
     lookY = 0;
     touchSource?.reset();

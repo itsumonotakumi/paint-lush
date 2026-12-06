@@ -484,4 +484,73 @@ describe('createInputManager', () => {
     const device: InputDevice = h.input.lastDevice();
     expect(device).toBe('gamepad');
   });
+
+  it('moves with the arrow keys as well as the bound keys', () => {
+    const h = harness();
+    const up = keyEvent('keydown', 'ArrowUp');
+    h.keyboardTarget.dispatchEvent(up);
+    expect(up.defaultPrevented).toBe(true);
+    expect(h.input.poll().move).toEqual([0, 1]);
+    h.keyboardTarget.dispatchEvent(keyEvent('keyup', 'ArrowUp'));
+    h.keyboardTarget.dispatchEvent(keyEvent('keydown', 'ArrowLeft'));
+    expect(h.input.poll().move).toEqual([-1, 0]);
+    h.keyboardTarget.dispatchEvent(keyEvent('keyup', 'ArrowLeft'));
+    h.keyboardTarget.dispatchEvent(keyEvent('keydown', 'ArrowDown'));
+    h.keyboardTarget.dispatchEvent(keyEvent('keydown', 'ArrowRight'));
+    const diagonal = h.input.poll().move;
+    expect(diagonal[0]).toBeCloseTo(Math.SQRT1_2);
+    expect(diagonal[1]).toBeCloseTo(-Math.SQRT1_2);
+  });
+
+  it('does not double-count an arrow and its WASD key', () => {
+    const h = harness();
+    h.keyboardTarget.dispatchEvent(keyEvent('keydown', 'KeyW'));
+    h.keyboardTarget.dispatchEvent(keyEvent('keydown', 'ArrowUp'));
+    expect(h.input.poll().move).toEqual([0, 1]);
+  });
+
+  it('lets an arrow bound to another action keep that action only', () => {
+    const h = harness({ bindings: { ...bindings, jump: 'ArrowUp' } });
+    h.keyboardTarget.dispatchEvent(keyEvent('keydown', 'ArrowUp'));
+    const actions = h.input.poll();
+    expect(actions.jump).toBe(true);
+    expect(actions.move).toEqual([0, 0]);
+  });
+
+  it('scales vertical mouse look and absorbs small vertical jitter', () => {
+    const keyboardTarget = new EventTarget();
+    const pointerTarget = new EventTarget();
+    const input = createInputManager({
+      keyboardTarget,
+      pointerTarget,
+      getGamepads: () => [],
+      isPointerLocked: () => true,
+      bindings,
+      sensitivity: { mouse: 0.01, stick: 2, invertY: false },
+      mouseVertical: { scale: 0.5, slackPx: 6 },
+    });
+    // Jitter inside the band never tilts the view, while yaw stays 1:1.
+    pointerTarget.dispatchEvent(mouseEvent('mousemove', { movementX: 40, movementY: 4 }));
+    pointerTarget.dispatchEvent(mouseEvent('mousemove', { movementX: 40, movementY: -3 }));
+    let look = input.poll().look;
+    expect(look[0]).toBeCloseTo(0.8);
+    expect(look[1]).toBe(0);
+
+    // Slack is now at +1px; 25px down passes 20px, halved -> 10px of pitch.
+    pointerTarget.dispatchEvent(mouseEvent('mousemove', { movementX: 0, movementY: 25 }));
+    look = input.poll().look;
+    expect(look[1]).toBeCloseTo(-0.1);
+
+    // Reversing must cross the whole 12px band before moving the other way.
+    pointerTarget.dispatchEvent(mouseEvent('mousemove', { movementX: 0, movementY: -12 }));
+    expect(input.poll().look[1]).toBeCloseTo(0);
+    pointerTarget.dispatchEvent(mouseEvent('mousemove', { movementX: 0, movementY: -10 }));
+    expect(input.poll().look[1]).toBeCloseTo(0.05);
+
+    // reset() recentres the band.
+    input.reset();
+    pointerTarget.dispatchEvent(mouseEvent('mousemove', { movementX: 0, movementY: 6 }));
+    expect(input.poll().look[1]).toBe(0);
+    input.dispose();
+  });
 });
