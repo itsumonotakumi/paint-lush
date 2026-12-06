@@ -62,7 +62,7 @@ const CLEAR_HINT_LAST = 'ぜんぶ できたよ！';
 
 const HINTS: Readonly<Record<RealStepId, Readonly<Record<InputDevice, string>>>> = {
   move: {
-    keyboard: 'WASDキーで あるこう',
+    keyboard: 'WASDキーか やじるしキーで あるこう',
     gamepad: 'ひだりスティックで あるこう',
     touch: 'ひだりがわを なぞって あるこう',
   },

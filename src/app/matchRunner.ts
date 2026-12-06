@@ -4,7 +4,7 @@ import type { GameEvent, MatchPhase } from '../core/events';
 import { createRng } from '../core/rng';
 import type { PlayerView, WorldSnapshot } from '../core/snapshot';
 import { FIXED_DT, type EntityId, type TeamId, type Vec3 } from '../core/types';
-import { createInputManager } from '../engine/input/inputManager';
+import { createInputManager, MOUSE_VERTICAL_TUNING } from '../engine/input/inputManager';
 import { createTouchControls } from '../engine/input/touch/touchControls';
 import { assignCharacters, DEFAULT_CHARACTER_ID } from '../engine/render/characters/roster';
 import type {
@@ -540,6 +540,7 @@ export function createMatchRunner(deps: MatchRunnerDeps): MatchRunner {
         stick: data.settings.stickSensitivity,
         invertY: data.settings.invertY,
       },
+      mouseVertical: MOUSE_VERTICAL_TUNING,
     };
     const inputDepsWithTouch =
       touch === null ? inputDeps : { ...inputDeps, touch };

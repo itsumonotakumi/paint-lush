@@ -1,6 +1,7 @@
 import './settings.css';
 import type { IScreen, ScreenContext } from '../../engine/ports';
 import { keyBindingsSchema, type KeyBindings, type SaveData } from '../../game/data/schemas';
+import { APP_VERSION, CHANGELOG } from '../../version';
 
 type KeyAction = keyof KeyBindings;
 type Quality = SaveData['settings']['quality'];
@@ -442,10 +443,21 @@ export function createSettingsScreen(): IScreen {
       );
 
       const keyGroup = createGroup('キーを かえる');
-      const hint = createEl('p', 'pr-settings__hint', 'かえたい ところを おして、つぎに キーを おしてね');
+      const hint = createEl('p', 'pr-settings__hint', 'かえたい ところを おして、つぎに キーを おしてね。やじるしキーでも あるけるよ');
       keyGroup.body.append(hint);
       for (const action of KEY_ACTIONS) {
         keyGroup.body.append(createKeyRow(action));
+      }
+
+      const about = createGroup('バージョン');
+      const versionText = createEl('p', 'pr-settings__version', `いまの バージョン: v${APP_VERSION}`);
+      versionText.setAttribute('data-version', APP_VERSION);
+      about.body.append(versionText);
+      for (const entry of CHANGELOG.slice(0, 3)) {
+        const heading = createEl('p', 'pr-settings__hint', `v${entry.version}（${entry.date}）`);
+        const list = createEl('ul', 'pr-settings__changes');
+        for (const change of entry.changes) list.append(createEl('li', 'pr-settings__change', change));
+        about.body.append(heading, list);
       }
 
       const back = createEl('button', 'pr-button pr-settings__back', 'もどる');
@@ -455,7 +467,17 @@ export function createSettingsScreen(): IScreen {
         ctx.back();
       });
 
-      panel.append(title, sound.group, aim.group, look.group, touch.group, keyGroup.group, status, back);
+      panel.append(
+        title,
+        sound.group,
+        aim.group,
+        look.group,
+        touch.group,
+        keyGroup.group,
+        about.group,
+        status,
+        back,
+      );
       screen.append(panel);
       root.append(screen);
 
