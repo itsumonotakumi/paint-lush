@@ -205,7 +205,7 @@ export function createResultScreen(): IScreen {
       const actions = createEl('div pr-result__actions');
       const removeListeners: Array<() => void> = [];
 
-      const addAction = (label: string, className: string, action: () => void): void => {
+      const addAction = (label: string, className: string, action: () => void): HTMLButtonElement => {
         const button = document.createElement('button');
         button.type = 'button';
         button.className = `pr-btn ${className}`;
@@ -218,10 +218,30 @@ export function createResultScreen(): IScreen {
         button.addEventListener('click', onClick);
         removeListeners.push(() => button.removeEventListener('click', onClick));
         actions.append(button);
+        return button;
       };
 
       addAction('もういっかい', 'pr-btn--primary', () => ctx.go('setup'));
       addAction('メニューへ', 'pr-btn--ghost', () => ctx.go('menu'));
+
+      if (navigator.share || navigator.clipboard?.writeText) {
+        const shareButton = addAction('結果をシェア', 'pr-btn--ghost', () => {
+          const text = `ペイントラッシュ！ ${verdictText(outcome)} ${paint}マス塗って、${kills}人倒した！`;
+          const url = 'https://paintrush.takumilab.jp/';
+          if (navigator.share) {
+            void navigator.share({ text, url }).catch((error: unknown) => {
+              if (error instanceof Error && error.name === 'AbortError') return;
+              shareButton.textContent = '共有できませんでした';
+            });
+          } else {
+            void navigator.clipboard.writeText(text + ' ' + url).then(
+              () => { shareButton.textContent = 'コピーしました'; },
+              () => { shareButton.textContent = 'コピーできませんでした'; },
+            );
+          }
+        });
+        shareButton.setAttribute('aria-live', 'polite');
+      }
 
       panel.append(verdict, sub, teamRow, bar, stats, actions);
       screen.append(panel);

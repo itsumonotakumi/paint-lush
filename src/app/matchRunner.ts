@@ -756,12 +756,17 @@ export function createMatchRunner(deps: MatchRunnerDeps): MatchRunner {
         renderer.handle(event);
 
         if (event.t === 'voice') {
-          if (event.line === 'start') hud.banner('いざ、まいる！');
-          else if (event.line === 'lastMinute') hud.banner('ときはきた！');
+          if (event.line === 'start') {
+            if (!training) window.dispatchEvent(new Event('paint-rush:match-start'));
+            hud.banner('いざ、まいる！');
+          } else if (event.line === 'lastMinute') hud.banner('ときはきた！');
         } else if (event.t === 'kill') {
           const line = killLogLine(event.killer, event.victim, LOCAL_PLAYER_ID);
           if (line !== null) hud.log(line);
         } else if (event.t === 'phase') {
+          if (!training && event.phase === 'finished' && currentPhase !== 'finished') {
+            window.dispatchEvent(new Event('paint-rush:match-complete'));
+          }
           currentPhase = event.phase;
           // A running special owns the music until it ends (D3).
           if (

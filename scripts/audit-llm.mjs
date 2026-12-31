@@ -58,14 +58,20 @@ for (const file of walk('src')) {
   });
 }
 const EXPECTED_CSP = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'";
-const html = readFileSync('index.html', 'utf8');
+const html = readFileSync('play/index.html', 'utf8');
 if (!html.includes(EXPECTED_CSP)) {
   findings += 1;
-  process.stdout.write('index.html: CSP differs from the approved policy\n');
+  process.stdout.write('play/index.html: CSP differs from the approved policy\n');
 }
 if ((html.match(/<script/g) ?? []).length !== 1 || !html.includes('src="/src/main.ts"')) {
   findings += 1;
-  process.stdout.write('index.html: unexpected script tag\n');
+  process.stdout.write('play/index.html: unexpected script tag\n');
+}
+const site = readFileSync('scripts/site.ts', 'utf8');
+const sitePolicy = "default-src 'none'; style-src 'self'; img-src 'self' data:; media-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'";
+if (!site.includes(sitePolicy) || /<script(?! type="application\/ld\+json">)/i.test(site + readFileSync('index.html', 'utf8'))) {
+  findings += 1;
+  process.stdout.write('Static site must retain CSP and use JSON-LD scripts only\n');
 }
 const lock = JSON.parse(readFileSync('package-lock.json', 'utf8'));
 for (const [name, entry] of Object.entries(lock.packages)) {

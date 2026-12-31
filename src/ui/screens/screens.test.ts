@@ -798,6 +798,24 @@ describe('result screen', () => {
     screen.unmount();
   });
 
+  it('shares only the local score and canonical game URL on request', () => {
+    const share = vi.fn().mockResolvedValue(undefined);
+    const screen = createResultScreen();
+    vi.stubGlobal('navigator', { share });
+    try {
+      const root = mount(screen, harness().ctx, { kind: 'result', result: matchResult(), localId: 1, teams: TEAMS });
+      expect(share).not.toHaveBeenCalled();
+      findButton(root, '結果をシェア').click();
+      expect(share).toHaveBeenCalledWith({
+        text: 'ペイントラッシュ！ かち！ 1234マス塗って、5人倒した！',
+        url: 'https://paintrush.takumilab.jp/',
+      });
+    } finally {
+      screen.unmount();
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('navigates to setup and menu from the action buttons', () => {
     const h = harness();
     const screen = createResultScreen();

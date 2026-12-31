@@ -165,7 +165,8 @@ describe('buildServiceWorker', () => {
     expect(SW_TEMPLATE).toContain('(await digestResponse(cached)) === expected');
     expect(SW_TEMPLATE).toContain('cache.delete(key)');
     expect(SW_TEMPLATE).toContain('readVerified(path)');
-    expect(SW_TEMPLATE).toContain("readVerified('index.html')");
+    expect(SW_TEMPLATE).toContain("path === '' || path === 'play/'");
+    expect(SW_TEMPLATE).toContain("readVerified(path + 'index.html')");
   });
 
   it('never stores an unverified network body on the read path', () => {
@@ -381,7 +382,7 @@ describe('public assets', () => {
 
     expect(manifest.name).toBe('ペイントラッシュ！');
     expect(manifest.short_name).toBe('ペイントラッシュ');
-    expect(manifest.start_url).toBe('./');
+    expect(manifest.start_url).toBe('./play/');
     expect(manifest.scope).toBe('./');
     expect(manifest.display).toBe('fullscreen');
     expect(manifest.orientation).toBe('landscape');

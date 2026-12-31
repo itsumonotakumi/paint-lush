@@ -148,8 +148,8 @@ async function cacheFirst(request) {
     if (cached) return cached;
     return refreshVerified(path, request);
   }
-  if (request.mode === 'navigate') {
-    const index = await readVerified('index.html');
+  if (request.mode === 'navigate' && (path === '' || path === 'play/')) {
+    const index = await readVerified(path + 'index.html');
     if (index) return index;
   }
   return fetch(request);
@@ -377,7 +377,10 @@ export function swPlugin(): Plugin {
             this.emitFile(file);
           },
         },
-        bundle,
+        // Only cache the game and its entry points, not the full guide catalogue.
+        Object.fromEntries(Object.entries(bundle).filter(([file]) =>
+          file.startsWith('assets/') || file === 'index.html' || file === 'play/index.html'
+        )),
       );
     },
   };

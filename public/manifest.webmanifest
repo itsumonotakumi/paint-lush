@@ -1,7 +1,7 @@
 {
   "name": "ペイントラッシュ！",
   "short_name": "ペイントラッシュ",
-  "start_url": "./",
+  "start_url": "./play/",
   "scope": "./",
   "display": "fullscreen",
   "orientation": "landscape",
