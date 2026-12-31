@@ -1,3 +1,5 @@
+import './rush-pad.js';
+import './padMenu';
 import type { AudioContextLike } from './engine/audio/audio';
 import { createAudio } from './engine/audio/audio';
 import { createBgmPlayer } from './engine/audio/bgm/player';

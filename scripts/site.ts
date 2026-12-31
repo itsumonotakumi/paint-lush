@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { withAnalytics } from './analytics.ts';
 import type { Plugin } from 'vite';
 import { CHARACTERS } from '../src/engine/render/characters/defs.ts';
@@ -272,7 +273,7 @@ function render(page: Page, base: string) {
   return `<!doctype html>
 <html lang="${lang}"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self' data:; media-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; connect-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <title>${pageTitle}</title>
 ${path ? '' : verificationTags()}
 <meta name="description" content="${intro}">
@@ -299,6 +300,7 @@ ${home ? `<link rel="alternate" hreflang="ja" href="${origin}"><link rel="altern
 <link rel="manifest" href="@BASE@manifest.webmanifest">
 <meta name="theme-color" content="#fff8ed">
 <link rel="stylesheet" href="@BASE@site.css">
+<script defer src="@BASE@rush-pad.js"></script>
 <script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replaceAll('<', '\\u003c')}</script>
 </head><body>
 <header><a class="brand" href="@BASE@"><img src="@BASE@icon.svg" width="36" height="36" alt="">PAINT RUSH!</a>
@@ -316,6 +318,7 @@ export function sitePlugin(): Plugin {
     name: 'paint-rush-pages',
     configResolved(config) {
       base = config.base;
+      files.set('rush-pad.js', readFileSync('src/rush-pad.js', 'utf8'));
       for (const page of pages) files.set(page.path + 'index.html', withAnalytics(render(page, base), base));
       files.set(
         'sitemap.xml',
@@ -339,7 +342,7 @@ ${pages.map((page) => '<url><loc>' + origin + page.path + '</loc></url>').join('
         const key = path.slice(base.length) + (path.endsWith('/') ? 'index.html' : '');
         const value = files.get(key);
         if (!value) return next();
-        res.setHeader('Content-Type', key.endsWith('.xml') ? 'application/xml' : 'text/html; charset=utf-8');
+        res.setHeader('Content-Type', key.endsWith('.js') ? 'text/javascript' : key.endsWith('.xml') ? 'application/xml' : 'text/html; charset=utf-8');
         res.end(value);
       });
     },

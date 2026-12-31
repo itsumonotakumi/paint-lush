@@ -497,7 +497,12 @@ export function createSetupScreen(): IScreen {
       start.addEventListener('click', onStart);
       cleanups.push(() => start.removeEventListener('click', onStart));
 
-      panel.append(title, sub, groups, start);
+      const back = document.createElement('button');
+      back.type = 'button';
+      back.className = 'pr-btn pr-btn--ghost pr-setup__back';
+      back.textContent = 'メニューへ';
+      back.onclick = () => ctx.go('menu');
+      panel.append(title, sub, groups, start, back);
       screen.append(panel);
       root.append(screen);
       host = screen;

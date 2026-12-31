@@ -26,7 +26,9 @@ for (const url of pages) {
   const attr = (selector, key = 'content') => doc.querySelector(selector)?.getAttribute(key);
   assert.equal(attr('link[rel=canonical]', 'href'), url);
   assert.equal(doc.querySelectorAll('h1').length, 1);
-  const analytics = doc.querySelectorAll('script:not([type="application/ld+json"])');
+  const pad = doc.querySelectorAll('script[src="' + base + 'rush-pad.js"]');
+  assert.equal(pad.length, 1);
+  const analytics = [...doc.querySelectorAll('script:not([type="application/ld+json"])')].filter(el => el !== pad[0]);
   assert(analytics.length <= 1);
   if (analytics.length) {
     assert.equal(analytics[0].getAttribute('src'), base + 'analytics.js');

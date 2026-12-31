@@ -532,7 +532,7 @@ export function createMatchRunner(deps: MatchRunnerDeps): MatchRunner {
     const inputDeps = {
       keyboardTarget: window,
       pointerTarget: canvas,
-      getGamepads: () => navigator.getGamepads(),
+      getGamepads: () => window.rushPad?.read() ?? navigator.getGamepads(),
       isPointerLocked: () => document.pointerLockElement === canvas,
       bindings: data.settings.keys,
       sensitivity: {
