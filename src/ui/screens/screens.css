@@ -1352,3 +1352,28 @@
     transition: none;
   }
 }
+
+/* Keep pad focus distinct from the selected radio card and keyboard focus. */
+#ui [data-pad-focus] {
+  outline: 4px solid #272452;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 4px #fff, 0 0 0 9px #ffcc43;
+  scroll-margin-block: 42px;
+}
+.pr-pad-hint {
+  position: fixed;
+  z-index: 45;
+  bottom: max(4px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  background: #25244d;
+  color: white;
+  padding: 4px 14px;
+  border-radius: 24px;
+  font: bold clamp(11px, 1.8vw, 14px)/1.4 system-ui, sans-serif;
+  pointer-events: none;
+  white-space: nowrap;
+}
+#ui:has(.pr-pad-hint) :is(.pr-screens, .pr-settings) {
+  padding-bottom: max(46px, calc(env(safe-area-inset-bottom) + 42px));
+}

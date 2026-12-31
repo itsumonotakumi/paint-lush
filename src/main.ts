@@ -1,3 +1,4 @@
+import { installMenuPad } from './ui/menuPad';
 import type { AudioContextLike } from './engine/audio/audio';
 import { createAudio } from './engine/audio/audio';
 import { createBgmPlayer } from './engine/audio/bgm/player';
@@ -129,7 +130,11 @@ function boot(): void {
     back: nav.back,
   }));
 
-  window.addEventListener('beforeunload', () => runner.dispose());
+  const stopMenuPad = installMenuPad(uiRoot, router);
+  window.addEventListener('beforeunload', () => {
+    stopMenuPad();
+    runner.dispose();
+  });
   router.go('boot');
 
   if (import.meta.env.PROD && 'serviceWorker' in navigator) {

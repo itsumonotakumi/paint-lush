@@ -111,7 +111,7 @@ pages.push({
 <div class="pair"><section><h2>遊び方</h2><p>${rules}</p>
 <ol><li>「あそびかた」で塗り方を練習。</li><li>「色取り合戦」で忍者と武器を選択。</li><li>自分の色に潜る「染遁」でインクを補充しながら、相手の色を塗り返そう。</li></ol>
 ${link('guide/', 'ルールと操作を詳しく見る →')}<br>${link('tips/', '勝てないときに試す3つのコツ →')}</section>
-<section><h2>操作方法</h2><p>スマホ・タブレットは横向きにしてタッチ操作。PCではキーの変更もできます。</p>${keys}</section></div>
+<section><h2>操作方法</h2><p>スマホ・タブレットは横向きにしてタッチ操作。PCではキーの変更もできます。ゲームパッドは十字キーか左スティックで移動、Aで決定、Bで戻ります。試合準備ではSTARTで開始できます。</p>${keys}</section></div>
 <section><h2>武器を選ぶ</h2><div class="tiles">${list(weapons, 'weapons')}</div></section>
 <section><h2>ステージを知る</h2><div class="pair">${stages.map(([id, label]) => link('stages/' + id + '/', photo(id, label + 'の全景') + label)).join('')}</div></section>
 <section><h2>10人の忍者</h2><p>見た目とセリフで選ぼう。どの忍者でも強さは同じです。</p><div class="roster">${cards}</div></section>
@@ -128,7 +128,7 @@ pages.push({
     hero(true) +
     `
 <section><h2>How to play</h2><p>Tap the start button, then choose あそびかた for the tutorial, 修行場 for practice or 色取り合戦 for a CPU match. Select a weapon and tap はじめる, then たたかう. The default match lasts three minutes. This is a single-player game.</p>
-<h2>Controls</h2><p>Turn your phone sideways for touch controls. On desktop, move with WASD or the arrow keys, aim with the mouse and left-click to fire. Jump with Space. Hold left Shift in friendly ink to refill and move faster. Throw an ink bomb with E and activate your special with Q.</p>
+<h2>Controls</h2><p>Use the D-pad or left stick to navigate menus, A to select, B to go back and Start to launch a match from setup.</p><p>Turn your phone sideways for touch controls. On desktop, move with WASD or the arrow keys, aim with the mouse and left-click to fire. Jump with Space. Hold left Shift in friendly ink to refill and move faster. Throw an ink bomb with E and activate your special with Q.</p>
 <h2>Pick a weapon</h2><p>彩手裏剣 fires rapidly, 大筆 paints wide strips as you move, and 長吹き矢 lets you charge a long shot for one second. Start with 彩手裏剣 and paint a path back to safety before you push forward.</p></section>`,
 });
 pages.push({
@@ -272,7 +272,7 @@ function render(page: Page, base: string) {
   return `<!doctype html>
 <html lang="${lang}"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self' data:; media-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; connect-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <title>${pageTitle}</title>
 ${path ? '' : verificationTags()}
 <meta name="description" content="${intro}">
@@ -299,6 +299,7 @@ ${home ? `<link rel="alternate" hreflang="ja" href="${origin}"><link rel="altern
 <link rel="manifest" href="@BASE@manifest.webmanifest">
 <meta name="theme-color" content="#fff8ed">
 <link rel="stylesheet" href="@BASE@site.css">
+${home ? '<script defer src="@BASE@play-pad.js"></script>' : ''}
 <script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replaceAll('<', '\\u003c')}</script>
 </head><body>
 <header><a class="brand" href="@BASE@"><img src="@BASE@icon.svg" width="36" height="36" alt="">PAINT RUSH!</a>

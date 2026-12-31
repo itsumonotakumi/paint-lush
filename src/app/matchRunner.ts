@@ -547,10 +547,12 @@ export function createMatchRunner(deps: MatchRunnerDeps): MatchRunner {
     const input: IInputSource = createInputManager(inputDepsWithTouch);
 
     let paused = false;
-    let pauseHeld = false;
+    // START may still be down from the setup shortcut. Wait for release.
+    let pauseHeld = input.poll().pause;
     let resumeJumpHeld = false;
     let resumeDiveHeld = false;
     let gamepadLost = false;
+    let gateDismissedByPad = false;
     let accumulator = 0;
     let lastTime = 0;
     let ended = false;
@@ -824,6 +826,10 @@ export function createMatchRunner(deps: MatchRunnerDeps): MatchRunner {
         while (accumulator >= FIXED_DT && steps < MAX_STEPS_PER_FRAME) {
           const actions = paused ? emptyActions() : input.poll();
           if (!paused) {
+            if (!gateDismissedByPad && input.lastDevice() === 'gamepad') {
+              hud.showStartGate(false);
+              gateDismissedByPad = true;
+            }
             if (actions.pause && !pauseHeld) setPaused(true, 'ポーズボタンをおしたよ');
             pauseHeld = actions.pause;
           }

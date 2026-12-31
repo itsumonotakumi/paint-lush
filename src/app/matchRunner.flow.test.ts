@@ -48,6 +48,7 @@ function memoryStore(initial: SaveData): {
 }
 
 interface SessionOptions {
+  initialPads?: readonly GamepadLike[];
   finePointer?: boolean;
   maxTouchPoints?: number;
   deferLock?: boolean;
@@ -150,7 +151,7 @@ function makeSession(options: SessionOptions = {}): Session {
     },
   });
 
-  let pads: readonly (GamepadLike | null)[] = [];
+  let pads: readonly (GamepadLike | null)[] = options.initialPads ?? [];
   Object.defineProperty(navigator, 'getGamepads', {
     configurable: true,
     value: () => pads,
@@ -368,6 +369,15 @@ describe('match runner music', () => {
 });
 
 describe('match runner start gate', () => {
+  it('dismisses the mouse gate on gamepad input without requesting pointer lock', () => {
+    const session = makeSession();
+    session.setPads([pad({}, [0.8, 0, 0, 0])]);
+    runFrame(16.7);
+    runFrame(33.4);
+    expect(session.root.querySelector<HTMLElement>('.pr-start-gate')?.hidden).toBe(true);
+    expect(session.lockRequests()).toBe(0);
+  });
+
   it('does not request lock at start and offers たたかう instead', () => {
     const session = makeSession();
     expect(session.lockRequests()).toBe(0);
@@ -408,6 +418,20 @@ describe('match runner touch detection', () => {
 });
 
 describe('match runner gamepad pause', () => {
+  it('requires a fresh START press after launching from setup', () => {
+    const start = pad({ 9: true });
+    const session = makeSession({ initialPads: [start] });
+    const overlay = session.root.querySelector<HTMLElement>('.pr-paused');
+    runFrame(16.7);
+    runFrame(33.4);
+    expect(overlay?.hidden).toBe(true);
+    session.setPads([pad({})]);
+    runFrame(50.1);
+    session.setPads([start]);
+    runFrame(66.8);
+    expect(overlay?.hidden).toBe(false);
+  });
+
   it('pauses on disconnect, announces reconnect and resumes with A', () => {
     const session = makeSession();
     runFrame(16.7);
