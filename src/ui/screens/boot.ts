@@ -35,7 +35,7 @@ export function createBootScreen(): IScreen {
       logo.className = 'pr-boot__logo';
       logo.textContent = 'PAINT RUSH!';
 
-      const jp = document.createElement('p');
+      const jp = document.createElement('h1');
       jp.className = 'pr-boot__jp';
       jp.textContent = 'ペイントラッシュ！';
 

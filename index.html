@@ -8,12 +8,55 @@
       content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
     />
     <meta name="referrer" content="no-referrer" />
-    <link rel="icon" href="data:," />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="theme-color" content="#FF8AB8" />
-    <title>ペイントラッシュ！</title>
+    <title>ペイントラッシュ！｜4対4の忍者インク陣取りゲーム</title>
+    <meta name="description" content="ペイントラッシュ！は、忍者になってインクで陣地を塗り合う無料の3Dブラウザゲーム。4対4のCPU戦で、仲間と一緒に相手より広い陣地を目指そう。PC・スマホ・タブレットで、インストールせずに遊べます。" />
+    <meta name="robots" content="index,follow,max-image-preview:large" />
+    <link rel="canonical" href="https://paintrush.takumilab.jp/" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="ja_JP" />
+    <meta property="og:site_name" content="ペイントラッシュ！" />
+    <meta property="og:url" content="https://paintrush.takumilab.jp/" />
+    <meta property="og:title" content="ペイントラッシュ！｜4対4の忍者インク陣取りゲーム" />
+    <meta property="og:description" content="ペイントラッシュ！は、忍者になってインクで陣地を塗り合う無料の3Dブラウザゲーム。4対4のCPU戦で、仲間と一緒に相手より広い陣地を目指そう。PC・スマホ・タブレットで、インストールせずに遊べます。" />
+    <meta property="og:image" content="https://paintrush.takumilab.jp/og-paint-rush.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="ペイントラッシュ！のロゴと「忍者のインク陣取りバトル 4 vs 4」の文字" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="ペイントラッシュ！｜4対4の忍者インク陣取りゲーム" />
+    <meta name="twitter:description" content="ペイントラッシュ！は、忍者になってインクで陣地を塗り合う無料の3Dブラウザゲーム。4対4のCPU戦で、仲間と一緒に相手より広い陣地を目指そう。PC・スマホ・タブレットで、インストールせずに遊べます。" />
+    <meta name="twitter:image" content="https://paintrush.takumilab.jp/og-paint-rush.png" />
+    <meta name="twitter:image:alt" content="ペイントラッシュ！のロゴと「忍者のインク陣取りバトル 4 vs 4」の文字" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "VideoGame",
+        "name": "ペイントラッシュ！",
+        "alternateName": "PAINT RUSH!",
+        "url": "https://paintrush.takumilab.jp/",
+        "description": "ペイントラッシュ！は、忍者になってインクで陣地を塗り合う無料の3Dブラウザゲーム。4対4のCPU戦で、仲間と一緒に相手より広い陣地を目指そう。PC・スマホ・タブレットで、インストールせずに遊べます。",
+        "image": "https://paintrush.takumilab.jp/og-paint-rush.png",
+        "inLanguage": "ja",
+        "genre": "アクションシューティング",
+        "applicationCategory": "GameApplication",
+        "gamePlatform": "Web browser",
+        "playMode": "https://schema.org/SinglePlayer",
+        "isAccessibleForFree": true
+      }
+    </script>
   </head>
   <body>
+    <noscript>
+      <h1>ペイントラッシュ！ (PAINT RUSH!)</h1>
+      <p>ペイントラッシュ！は、忍者になってインクで陣地を塗り合う無料の3Dブラウザゲーム。4対4のCPU戦で、仲間と一緒に相手より広い陣地を目指そう。PC・スマホ・タブレットで、インストールせずに遊べます。</p>
+      <p>遊ぶにはブラウザでJavaScriptを有効にしてください。</p>
+    </noscript>
     <canvas id="game"></canvas>
     <div id="ui"></div>
     <script type="module" src="/src/main.ts"></script>
