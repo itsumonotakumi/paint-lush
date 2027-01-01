@@ -5,11 +5,15 @@ import { CHARACTERS } from '../src/engine/render/characters/defs.ts';
 
 const origin = 'https://paintrush.takumilab.jp/';
 const name = 'ペイントラッシュ！';
-const title = 'ペイントラッシュ！｜無料ブラウザゲーム・スマホ対応・登録不要・インストール不要';
+const title = '無料の陣取りゲーム｜ペイントラッシュ！【スマホ・PCのブラウザで遊べる】';
 const description =
-  '忍者になってインクで陣取り！ペイントラッシュ！は、ひとりで4対4のCPU戦を楽しめる無料の3Dブラウザゲームです。登録不要・インストール不要でスマホ対応。PCやタブレットでも遊べます。';
+  'ペイントラッシュ！はスマホ・PCのブラウザで遊べる無料の陣取りゲーム。味方の忍者とインクで床を塗り合い、最後に広い陣地を取れば勝ち！ 1人で楽しめる4対4のCPU戦で、1試合は1〜5分。登録不要・インストール不要です。';
 const faq = [
-  ['無料で遊べますか？', '無料です。アカウント登録もアプリのインストールも必要ありません。'],
+  [
+    'どんな陣取りゲームですか？',
+    '忍者がインクで床を塗り合う3Dの色塗りゲームです。自分の色を塗った場所が陣地になり、そこに潜るとインクを補充しながら素早く移動できます。',
+  ],
+  ['インクバトルは無料で遊べますか？', 'はい。ブラウザから無料で遊べます。アカウント登録もアプリのインストールも必要ありません。'],
   [
     'スマホで遊べますか？',
     'はい。スマホを横向きにして画面のボタンで操作します。JavaScriptとWebGL 2が使えるブラウザで開いてください。',
@@ -71,10 +75,10 @@ const controls = [
   ['視点', 'マウス', '右スティック'],
   ['射撃', '左クリック', 'RT'],
   ['ジャンプ', 'Space', 'A'],
-  ['染遁（潜る）', '左Shift 長押し', 'LT'],
+  ['染遁（潜る）', '左Shift 長押し', 'LT / B'],
   ['彩煙玉', 'E', 'RB'],
   ['奥義', 'Q', 'Y'],
-  ['ポーズ', 'Esc', 'Start'],
+  ['ポーズ', 'Esc', 'Menu ☰'],
 ];
 const rules =
   'インクで床を塗って、チームの陣地を広げよう。時間切れの瞬間に、より広く塗っていたチームが勝ち！';
@@ -99,7 +103,7 @@ const play = (en = false) =>
 const hero = (
   en = false,
 ) => `<section class="hero"><div><span class="eyebrow">4 VS 4　/　${en ? 'SINGLE PLAYER' : 'ひとりで遊べるCPU戦'}</span>
-<h1>${en ? 'Paint Rush!' : name}</h1><p>${en ? 'Cover the arena in ink with three CPU teammates. The team with the most territory when time runs out wins.' : '忍者になってインクで陣取り！ ひとりで遊べる無料の3Dブラウザゲームです。'}</p>
+<h1>${en ? 'Paint Rush!' : name}</h1><p>${en ? 'Cover the arena in ink with three CPU teammates. The team with the most territory when time runs out wins.' : 'スマホやPCのブラウザで遊べる無料の陣取りゲーム。忍者になって床を塗り、4対4のインクバトルに挑もう！'}</p>
 ${play(en)}<small>${en ? 'No sign-up or install · Japanese game UI' : '登録・インストール不要　｜　スマホ・PC対応'}</small></div>
 <figure>${photo('battle', en ? 'Ninja ink battle in Neon Town' : 'ネオン城下町で忍者がインクを放つ4対4の試合画面')}</figure></section>`;
 pages.push({
@@ -109,10 +113,10 @@ pages.push({
   body:
     hero() +
     `
-<div class="pair"><section><h2>遊び方</h2><p>${rules}</p>
+<div class="pair"><section><h2>インクバトルの勝ち方</h2><p>${rules}</p>
 <ol><li>「あそびかた」で塗り方を練習。</li><li>「色取り合戦」で忍者と武器を選択。</li><li>自分の色に潜る「染遁」でインクを補充しながら、相手の色を塗り返そう。</li></ol>
-${link('guide/', 'ルールと操作を詳しく見る →')}<br>${link('tips/', '勝てないときに試す3つのコツ →')}</section>
-<section><h2>操作方法</h2><p>スマホ・タブレットは横向きにしてタッチ操作。PCではキーの変更もできます。</p>${keys}</section></div>
+${link('guide/', '動画で見る色塗りゲームの遊び方 →')}<br>${link('tips/', '勝てないときに試す3つのコツ →')}</section>
+<section><h2>操作方法</h2><p>スマホ・タブレットは横向きにしてタッチ操作。PCではキーの変更もできます。</p><p>${link('mobile/', 'スマホでの移動・照準・インク補充のコツ →')}</p>${keys}</section></div>
 <section><h2>武器を選ぶ</h2><div class="tiles">${list(weapons, 'weapons')}</div></section>
 <section><h2>ステージを知る</h2><div class="pair">${stages.map(([id, label]) => link('stages/' + id + '/', photo(id, label + 'の全景') + label)).join('')}</div></section>
 <section><h2>10人の忍者</h2><p>見た目とセリフで選ぼう。どの忍者でも強さは同じです。</p><div class="roster">${cards}</div></section>
@@ -134,22 +138,47 @@ pages.push({
 });
 pages.push({
   path: 'guide/',
-  heading: '遊び方と操作方法',
-  intro: rules,
+  heading: 'ブラウザで遊ぶ色塗りゲームのルールと操作方法',
+  intro: 'ペイントラッシュ！は、ブラウザでインクを撃って陣地を広げる色塗りゲームです。試合動画で塗り返しの様子を見ながら、移動・射撃・インク補充の順に覚えましょう。',
   body: `
+<h2>どこを塗ると有利？</h2><p>${rules} 同じ広さなら、まだ誰も塗っていない床より、相手の色を塗り返すほうが点差を縮められます。自分の陣地が増えると同時に、相手の陣地も減るからです。</p>
 <h2>初めての一戦</h2><p>スタート後に「いざ、まいる！」を押し、「あそびかた」で練習します。「色取り合戦」では味方CPU3人と4人チームを組みます。初回は「やさしい」と3分を選び、「はじめる」から「たたかう！」へ進みましょう。</p>
 <h2>試合の様子</h2>
 <video controls muted playsinline preload="none" width="800" height="420" poster="@BASE@media/battle.webp" aria-label="ネオン城下町でインクを塗り合う試合のダイジェスト" src="@BASE@media/match.mp4"></video>
 <p>ネオン城下町での試合を早送りで紹介します（音声なし）。オレンジと青のインクで、床の色が変わっていく様子に注目してください。</p>
 <h2>インクが切れたら？</h2><p>味方の色の上で染遁（せんとん）を使います。潜っている間は移動が速くなり、インクと体力が回復します。相手の色の上では足が遅くなるので、まず足元を塗り直しましょう。</p>
-${keys}<p>スマホは横画面のタッチボタンで操作できます。音が出るので、プレイ前に音量を確認しましょう。</p>
+<h2>PCとゲームパッドの操作一覧</h2>
+${keys}<p>${link('mobile/', 'スマホのタッチ操作はこちら')}。音が出るので、プレイ前に音量を確認しましょう。</p>
+<h2>Xboxコントローラーで遊ぶには？</h2>
+<p>USBまたはBluetoothで端末に接続し、ゲーム画面を開いてAを押します。ブラウザが標準のゲームパッドとして認識すると、方向パッドか左スティックで移動、Aで決定、Bで戻れます。LB・RBで前後の項目に移動し、設定の数値は左右で調整できます。</p>
+<p>試合準備でメニューボタン（☰）を押すと開始します。試合中は☰でポーズ、Aか☰で再開、ポーズ中のBで試合終了です。「あそびかた」ではXで次の課題へ進み、LBで練習を終了します。</p>
+<p>反応しない場合は画面を一度タップまたはクリックし、コントローラーのボタンを押してください。ブラウザによっては音声の開始にもタップやクリックが必要です。</p>
 <h2>忍術を試そう</h2><p>彩煙玉は投げてから約1.2秒で破裂します。奥義「百花繚乱」は塗ってゲージをためると使えます。8秒間、攻撃の間隔や塗りの範囲が強化されます。</p>
 ${link('tips/', '次は勝つためのコツへ →')}`,
 });
 pages.push({
+  path: 'mobile/',
+  heading: 'スマホで遊ぶ陣取りゲームのタッチ操作',
+  intro: 'ペイントラッシュ！はスマホのブラウザで無料で遊べる陣取りゲームです。端末を横向きにして、左手で移動、右手で照準を操作します。アプリのインストールや登録は不要です。',
+  body: `
+<h2>最初は「修行場」で道を一本塗ろう</h2>
+<ol><li>「修行場」に入ると、武器は「彩手裏剣」です。画面の右側をなぞって、少し先の床に照準を合わせます。</li>
+<li>右手で「うつ」を押したまま、左手で画面の左側を上になぞります。歩きながら撃つと、足元から先へインクの道が伸びます。</li>
+<li>「うつ」を離し、自分の色の上で「もぐる」を押しながら、塗った道を戻ります。インクが回復したら、隣に二本目の道を作ってみましょう。</li></ol>
+<h2>画面のボタンはいつ使う？</h2>
+<ul><li>「ジャンプ」で段差を越えます。着地する場所を先に塗ると、すぐに潜れます。</li>
+<li>「ボム」は相手のいる角の先に投げます。投げた後はインク残量を確認しましょう。</li>
+<li>「おうぎ」は塗ってゲージがたまったら使えます。相手の色が広がる場所で発動し、一気に塗り返しましょう。</li></ul>
+<h2>片手で狙いを動かすのが難しいときは？</h2>
+<p>右手で照準の高さだけ決めてから「うつ」に指を移し、左手で横に歩いてみてください。照準を動かさなくても、床に幅の広い帯を塗れます。${link('weapons/oofude/', '大筆を転がして床を塗る方法')}も試せます。</p>
+<h2>スマホで試合を始めるには？</h2>
+<p>JavaScriptとWebGL 2が使えるブラウザで開きます。画面が縦のままなら端末の回転ロックを解除してください。「色取り合戦」で難易度を「やさしい」、時間を1分にすると、短い試合で操作を試せます。</p>
+<p>${link('guide/', '動画で勝敗のルールを見る')} ／ ${link('tips/', '試合の終盤に塗り返すコツ')}</p>`,
+});
+pages.push({
   path: 'tips/',
-  heading: '勝てないときに試す3つのコツ',
-  intro: '倒した数が多くても負けてしまうときは、試合を序盤・中盤・終盤に分けて、塗る場所を変えてみましょう。',
+  heading: 'インクバトルで勝てないときに試す3つのコツ',
+  intro: '無料のインクバトル「ペイントラッシュ！」は、最後に残った色の広さで勝負が決まります。序盤の道作り、中盤のインク管理、残り10秒の塗り返しを練習しましょう。',
   body: `
 <h2>1. 序盤は戻れる道を作る</h2><p>仲間と同じ道を塗ると、きれいに塗れても増える面積はわずか。少し横にずれて、スタート地点から中央まで、潜って戻れる道をもう一本作りましょう。</p>
 <h2>2. 中盤はインクを残しておく</h2><p>彩煙玉を投げるにはインクが40必要です。角に入る前に染遁で補充し、逃げ道を塗る分も確保してから相手のいる方向へ投げてみましょう。</p>
@@ -177,7 +206,7 @@ for (const c of CHARACTERS)
   pages.push({
     path: 'characters/' + c.id + '/',
     heading: c.name,
-    intro: c.tagline,
+    intro: `ペイントラッシュ！の忍者・${c.name}を紹介。${c.tagline} 「色取り合戦」での選び方と、試合準備画面での姿を確認できます。`,
     body: `<img class="portrait" src="@BASE@media/${c.id}.webp" alt="${c.name}の試合準備画面での姿" width="229" height="146"><blockquote>「${c.catchphrase}」</blockquote><h2>${c.name}で遊ぶには</h2><p>「色取り合戦」の準備画面で「${c.name}」を選びます。「うしろ」で背中側のデザインも確認できます。どのキャラも移動速度・体力は共通で、3種類すべての武器を使えます。</p><h2>ほかの忍者</h2><div class="roster">${cards}</div>`,
   });
 pages.push({
@@ -229,6 +258,7 @@ function render(page: Page, base: string) {
     description: intro,
     inLanguage: lang,
     isPartOf: { '@id': site['@id'] },
+    about: { '@id': origin + '#game' },
     ...(home ? { mainEntity: { '@id': origin + '#game' } } : { breadcrumb: { '@id': url + '#breadcrumb' } }),
   };
   const graph: object[] = [site, web];
@@ -242,7 +272,8 @@ function render(page: Page, base: string) {
       description: intro,
       image,
       inLanguage: 'ja',
-      genre: 'Action shooter',
+      genre: en ? ['Territory control', 'Action shooter'] : ['陣取りゲーム', 'アクションシューティング'],
+      screenshot: origin + 'media/battle.webp',
       applicationCategory: 'GameApplication',
       gamePlatform: 'Web browser',
       playMode: 'https://schema.org/SinglePlayer',
@@ -263,6 +294,7 @@ function render(page: Page, base: string) {
     graph.push({
       '@type': 'FAQPage',
       '@id': origin + '#faq',
+      isPartOf: { '@id': web['@id'] },
       inLanguage: 'ja',
       mainEntity: faq.map(([q, a]) => ({
         '@type': 'Question',

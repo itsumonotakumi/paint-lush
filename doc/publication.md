@@ -25,7 +25,20 @@ wrangler.jsonc のビルドコマンドで再ビルドするため、上記の�
 
 ## 公開後
 
-1. HTTPSでトップ、/play/、/guide/、/en/、/robots.txt、/sitemap.xml、/og-paint-rush.png を確認。トップのソースには紹介文があり、ゲーム用のJavaScriptは /play/ にのみあることを確認する。
-2. Search ConsoleのURLプレフィックスで所有権を確認し、https://paintrush.takumilab.jp/sitemap.xml を送信。Bingでも同じURLを送信する。サイトマップにはゲームを起動する専用ページを除く20ページが入る。
+1. HTTPSでトップ、/play/、/guide/、/tips/、/mobile/、/en/、/robots.txt、/sitemap.xml、/og-paint-rush.png を確認。トップのソースには紹介文があり、ゲーム用のJavaScriptは /play/ にのみあることを確認する。
+2. Search ConsoleのURLプレフィックスで所有権を確認し、https://paintrush.takumilab.jp/sitemap.xml を送信。Bingでも同じURLを送信する。サイトマップにはゲームを起動する専用ページを除く21ページが入る。
 3. トップで計測を許可し、GA4のリアルタイムで page_view、play_click、match_start、match_complete を確認する。試合イベントは色取り合戦のみ。練習とチュートリアルは除外する。成績とプレイヤー名はイベントに加えない。
 4. プレイ開始率はトップを閲覧したセッションのうち match_start があった割合とし、play_click までの割合と分けて見る。再訪はユーザー維持率、検索流入はSearch Consoleのクエリとページを照合する。
+
+## 検索から試合開始までの確認
+
+| 検索語 | 最初に案内したいページ | ページで答えること |
+| --- | --- | --- |
+| 陣取りゲーム 無料 | / | 無料で遊べる条件、CPU戦、勝敗の決まり方 |
+| 色塗りゲーム ブラウザ | /guide/ | 試合動画、塗り返し、インク補充 |
+| インクバトル 無料 | / と /tips/ | プレイ開始、残り時間に合わせた攻略 |
+| スマホ 陣取りゲーム | /mobile/ | 画面の向き、移動と照準、タッチボタン |
+
+公開後、Search ConsoleのURL検査で各ページの取得可否とGoogleが選択した正規URLを確認する。検索パフォーマンスは日本のウェブ検索に絞り、各語を構成する2語を含むクエリを語順にかかわらず集計する。公開後28日間と直前28日間の表示回数・クリック数・CTR・平均掲載順位をページ別に比較する。スマホ向けはモバイルでも絞り込む。新規の /mobile/ は初回を基準にする。
+
+GA4ではセッションのデフォルトチャネルを Organic Search に絞る。ランディングページ別に play_click と match_start が発生したセッションの割合を確認する。検索語ごとの個人のプレイ履歴は推定しない。

@@ -136,10 +136,12 @@
   function focus(el) {
     if (!el) return
     if (marked && marked !== el) {
+      delete marked.dataset.padFocus
       marked.style.outline = ''
       marked.style.outlineOffset = ''
     }
     marked = el
+    el.dataset.padFocus = ''
     el.style.outline = '4px solid #ffad00'
     el.style.outlineOffset = '-3px'
     el.focus({preventScroll:true})
@@ -175,10 +177,10 @@
       const previous = states.get(pad.index)
       const down = new Set(names.filter((_,i) => pad.buttons[i].pressed || pad.buttons[i].value > .55))
       const [x,y] = pad.axes
-      if (x < -.55) down.add('left')
-      if (x > .55) down.add('right')
-      if (y < -.55) down.add('up')
-      if (y > .55) down.add('down')
+      if (![...down].some(k => ['up','down','left','right'].includes(k))) {
+        if (Math.abs(x) > Math.abs(y) && Math.abs(x) > .55) down.add(x < 0 ? 'left' : 'right')
+        else if (Math.abs(y) > .55) down.add(y < 0 ? 'up' : 'down')
+      }
       const next = previous?.next || {}
       states.set(pad.index,{down,next})
       if (!previous) show(physical)
@@ -188,7 +190,10 @@
         active = pad.index
         next[action] = ['up','down','left','right'].includes(action) ? now+(held?135:380) : 0
         if (action === 'select' && !held) show(physical)
+        // Dispatch just one command per frame so A + a direction cannot
+        // also act on the screen that was just opened.
         handler?.(action,held,pad)
+        break
       }
     }
   }

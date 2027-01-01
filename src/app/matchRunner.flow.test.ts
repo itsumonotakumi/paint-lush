@@ -48,6 +48,7 @@ function memoryStore(initial: SaveData): {
 }
 
 interface SessionOptions {
+  initialPads?: readonly GamepadLike[];
   finePointer?: boolean;
   maxTouchPoints?: number;
   deferLock?: boolean;
@@ -150,7 +151,7 @@ function makeSession(options: SessionOptions = {}): Session {
     },
   });
 
-  let pads: readonly (GamepadLike | null)[] = [];
+  let pads: readonly (GamepadLike | null)[] = options.initialPads ?? [];
   Object.defineProperty(navigator, 'getGamepads', {
     configurable: true,
     value: () => pads,
@@ -408,6 +409,44 @@ describe('match runner touch detection', () => {
 });
 
 describe('match runner gamepad pause', () => {
+  it('does not re-pause while Menu is held after setup or resume', () => {
+    const menu = pad({ 9: true });
+    const session = makeSession({ initialPads: [menu] });
+    const overlay = session.root.querySelector<HTMLElement>('.pr-paused');
+    runFrame(16.7);
+    runFrame(33.4);
+    expect(overlay?.hidden).toBe(true);
+    expect(session.root.querySelector<HTMLElement>('.pr-start-gate')?.hidden).toBe(true);
+    session.setPads([pad({})]);
+    runFrame(50.1);
+    session.setPads([menu]);
+    runFrame(66.8);
+    expect(overlay?.hidden).toBe(false);
+    session.setPads([pad({})]);
+    runFrame(83.5);
+    session.setPads([menu]);
+    runFrame(100.2);
+    runFrame(116.9);
+    expect(overlay?.hidden).toBe(true);
+    expect(session.lockRequests()).toBe(0);
+  });
+
+  it('ignores LT and held B on pause until a new B press', () => {
+    const session = makeSession();
+    runFrame(16.7);
+    session.setPads([pad({ 1: true, 9: true })]);
+    runFrame(33.4);
+    runFrame(50.1);
+    session.setPads([pad({})]);
+    runFrame(66.8);
+    session.setPads([pad({ 6: true })]);
+    runFrame(83.5);
+    expect(session.go).toEqual([]);
+    session.setPads([pad({ 1: true })]);
+    runFrame(100.2);
+    expect(session.go).toEqual(['menu']);
+  });
+
   it('pauses on disconnect, announces reconnect and resumes with A', () => {
     const session = makeSession();
     runFrame(16.7);

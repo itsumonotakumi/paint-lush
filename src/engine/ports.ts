@@ -29,7 +29,7 @@ export interface BgmSource {
 }
 
 export interface IInputSource {
-  poll(): InputActions;
+  poll(context?: 'paused'): InputActions;
   /** Forgets held keys and pending look, e.g. when pausing, where key releases can be lost. */
   reset(): void;
   lastDevice(): InputDevice;
