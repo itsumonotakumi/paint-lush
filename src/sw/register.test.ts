@@ -10,7 +10,7 @@ describe('registerServiceWorker', () => {
     const register = vi.fn(async () => ({}) as ServiceWorkerRegistration);
 
     await expect(registerServiceWorker(navWith(register), './sw.js')).resolves.toBe(true);
-    expect(register).toHaveBeenCalledWith('./sw.js');
+    expect(register).toHaveBeenCalledWith('./sw.js', { updateViaCache: 'none' });
   });
 
   it('resolves false when registration rejects', async () => {

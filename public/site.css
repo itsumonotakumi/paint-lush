@@ -358,3 +358,6 @@ footer button {
   margin-right: 8px;
   cursor: pointer;
 }
+
+nav.series { display:flex; flex-wrap:wrap; gap:12px 20px; margin-top:2rem; }
+.hero h1 small { display:block; font:700 1.05rem/1.5 system-ui; margin-top:.6rem; }

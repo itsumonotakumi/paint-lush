@@ -7,6 +7,9 @@ const base = process.argv[2] || '/';
 const locs = [...readFileSync('dist/sitemap.xml', 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
 const pages = new Set(locs);
 assert.equal(pages.size, locs.length);
+assert(pages.size >= 21);
+assert.equal(pages.has(origin + '/play/'), false);
+assert(readFileSync('dist/robots.txt', 'utf8').includes('Sitemap: ' + origin + '/sitemap.xml'));
 assert(pages.has(origin + '/') && pages.has(origin + '/en/'));
 const titles = new Set();
 const descriptions = new Set();
@@ -33,6 +36,23 @@ for (const url of pages) {
   );
   const attr = (selector, key = 'content') => doc.querySelector(selector)?.getAttribute(key);
   assert.equal(attr('link[rel=canonical]', 'href'), url);
+  for (const target of ['rush', 'blockrush', 'mergerush', 'drumrush']) {
+    assert(doc.querySelector('a[href="https://' + target + '.takumilab.jp/"]'), path);
+  }
+  assert(doc.querySelector('a[href="https://x.com/Itutaku3D"]'));
+  assert(doc.querySelector('a[href="https://www.threads.com/@itsumonotakumi"]'));
+  assert(doc.body.textContent.includes('© 2027 いつもの匠'));
+  if (path === '/' || path === '/en/') {
+    for (const lang of ['ja', 'en', 'x-default']) {
+      assert.equal(attr('link[hreflang="' + lang + '"]', 'href'), origin + (lang === 'en' ? '/en/' : '/'));
+    }
+  }
+  if (path === '/') {
+    for (const [name, value] of [['google-site-verification', process.env.GOOGLE_SITE_VERIFICATION], ['msvalidate.01', process.env.BING_SITE_VERIFICATION]]) {
+      if (value) assert(attr('meta[name="' + name + '"]') === value, name);
+    }
+  }
+  if (process.env.GA4_MEASUREMENT_ID) assert(attr('script[data-measurement]', 'data-measurement') === process.env.GA4_MEASUREMENT_ID, path);
   assert.equal(doc.querySelectorAll('h1').length, 1);
   const pad = doc.querySelectorAll('script[src="' + base + 'rush-pad.js"]');
   assert.equal(pad.length, 1);

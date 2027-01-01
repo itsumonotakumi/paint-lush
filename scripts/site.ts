@@ -78,7 +78,9 @@ const controls = [
   ['染遁（潜る）', '左Shift 長押し', 'LT / B'],
   ['彩煙玉', 'E', 'RB'],
   ['奥義', 'Q', 'Y'],
-  ['ポーズ', 'Esc', 'Menu ☰'],
+  ['試合開始・ポーズ・再開', 'Esc（ポーズ・再開）', 'Menu ☰'],
+  ['メニュー移動', 'Tab', '十字キー・左スティック・LB / RB'],
+  ['決定・戻る', 'Enter（決定）', 'A / B'],
 ];
 const rules =
   'インクで床を塗って、チームの陣地を広げよう。時間切れの瞬間に、より広く塗っていたチームが勝ち！';
@@ -103,7 +105,7 @@ const play = (en = false) =>
 const hero = (
   en = false,
 ) => `<section class="hero"><div><span class="eyebrow">4 VS 4　/　${en ? 'SINGLE PLAYER' : 'ひとりで遊べるCPU戦'}</span>
-<h1>${en ? 'Paint Rush!' : name}</h1><p>${en ? 'Cover the arena in ink with three CPU teammates. The team with the most territory when time runs out wins.' : 'スマホやPCのブラウザで遊べる無料の陣取りゲーム。忍者になって床を塗り、4対4のインクバトルに挑もう！'}</p>
+<h1>${en ? 'Paint Rush!' : name + '<small>無料の陣取りゲーム</small>'}</h1><p>${en ? 'Cover the arena in ink with three CPU teammates. The team with the most territory when time runs out wins.' : 'スマホやPCのブラウザで遊べる無料の陣取りゲーム。忍者になって床を塗り、4対4のインクバトルに挑もう！'}</p>
 ${play(en)}<small>${en ? 'No sign-up or install · Japanese game UI' : '登録・インストール不要　｜　スマホ・PC対応'}</small></div>
 <figure>${photo('battle', en ? 'Ninja ink battle in Neon Town' : 'ネオン城下町で忍者がインクを放つ4対4の試合画面')}</figure></section>`;
 pages.push({
@@ -116,7 +118,7 @@ pages.push({
 <div class="pair"><section><h2>インクバトルの勝ち方</h2><p>${rules}</p>
 <ol><li>「あそびかた」で塗り方を練習。</li><li>「色取り合戦」で忍者と武器を選択。</li><li>自分の色に潜る「染遁」でインクを補充しながら、相手の色を塗り返そう。</li></ol>
 ${link('guide/', '動画で見る色塗りゲームの遊び方 →')}<br>${link('tips/', '勝てないときに試す3つのコツ →')}</section>
-<section><h2>操作方法</h2><p>スマホ・タブレットは横向きにしてタッチ操作。PCではキーの変更もできます。</p><p>${link('mobile/', 'スマホでの移動・照準・インク補充のコツ →')}</p>${keys}</section></div>
+<section><h2>スマホ・PCの操作方法</h2><p>XboxコントローラーはUSBまたはBluetoothで接続し、ゲーム画面を開いてAを押します。未認識のときはChromeでこのタブを選び直し、接続状態を確認してください。</p><p>スマホ・タブレットは横向きにしてタッチ操作。PCではキーの変更もできます。</p><p>${link('mobile/', 'スマホでの移動・照準・インク補充のコツ →')}</p>${keys}</section></div>
 <section><h2>武器を選ぶ</h2><div class="tiles">${list(weapons, 'weapons')}</div></section>
 <section><h2>ステージを知る</h2><div class="pair">${stages.map(([id, label]) => link('stages/' + id + '/', photo(id, label + 'の全景') + label)).join('')}</div></section>
 <section><h2>10人の忍者</h2><p>見た目とセリフで選ぼう。どの忍者でも強さは同じです。</p><div class="roster">${cards}</div></section>
@@ -338,6 +340,7 @@ ${home ? `<link rel="alternate" hreflang="ja" href="${origin}"><link rel="altern
 <header><a class="brand" href="@BASE@"><img src="@BASE@icon.svg" width="36" height="36" alt="">PAINT RUSH!</a>
 <nav>${en ? link('', '日本語') : link('guide/', '遊び方') + link('tips/', '攻略') + link('en/', 'English')}</nav></header>
 <main>${home ? body : `<article><nav aria-label="パンくず">${link('', name)}　›　${heading}</nav><h1>${heading}</h1><p>${intro}</p>${body}<p>${play()}</p></article>`}</main>
+<nav class="series" aria-label="${en ? 'More games' : 'ほかのゲーム'}"><a href="https://rush.takumilab.jp/">RUSH ARCADE</a><a href="https://blockrush.takumilab.jp/">Block Rush</a><a href="https://mergerush.takumilab.jp/">Merge Rush</a><a href="https://drumrush.takumilab.jp/">Drum Rush</a></nav>
 <footer>${link('', name)} · ${link('updates/', '更新履歴')} · <a href="https://github.com/itsumonotakumi/paint-lush">GitHub</a><div class="contact">${en ? 'Contact' : 'お問い合わせ'}　<a href="https://x.com/Itutaku3D" target="_blank" rel="noopener noreferrer">X @Itutaku3D</a> · <a href="https://www.threads.com/@itsumonotakumi" target="_blank" rel="noopener noreferrer">Threads @itsumonotakumi</a></div><small lang="ja">© 2027 いつもの匠</small></footer>
 </body></html>`.replaceAll('@BASE@', base);
 }

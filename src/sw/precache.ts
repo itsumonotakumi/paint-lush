@@ -143,14 +143,20 @@ async function refreshVerified(path, request) {
 async function cacheFirst(request) {
   const url = new URL(request.url);
   const path = relativePath(url);
+  // Always revalidate entry HTML. Use only the verified shell when offline.
+  if (request.mode === 'navigate' && ['', 'play/', 'index.html', 'play/index.html'].includes(path)) {
+    try {
+      return await fetch(request, { cache: 'no-cache' });
+    } catch (error) {
+      const index = await readVerified(path.endsWith('index.html') ? path : path + 'index.html');
+      if (index) return index;
+      throw error;
+    }
+  }
   if (path !== null && expectedDigest(path) !== null) {
     const cached = await readVerified(path);
     if (cached) return cached;
     return refreshVerified(path, request);
-  }
-  if (request.mode === 'navigate' && (path === '' || path === 'play/')) {
-    const index = await readVerified(path + 'index.html');
-    if (index) return index;
   }
   return fetch(request);
 }

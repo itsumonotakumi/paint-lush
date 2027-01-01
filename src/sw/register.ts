@@ -11,7 +11,7 @@ export async function registerServiceWorker(
     if (!nav || !nav.serviceWorker) return false;
     const container = nav.serviceWorker;
     if (typeof container.register !== 'function') return false;
-    await container.register(url);
+    await container.register(url, { updateViaCache: 'none' });
     return true;
   } catch {
     return false;

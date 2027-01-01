@@ -1,6 +1,5 @@
 // Shared browser input adapter. Keep physical mappings local to this origin.
 ;(() => {
-  if (!navigator.getGamepads) return
   const en = document.documentElement.lang === 'en'
   const names = ['a','b','x','y','lb','rb','lt','rt','select','start','l3','r3','up','down','left','right']
   const profiles = new Map()
@@ -9,10 +8,46 @@
   let setup, active, tip, timeout, handler, hint, marked
   const states = new Map()
   const centered = new Set()
-  function raw() {
-    try { return Array.from(navigator.getGamepads()).filter(p => p?.connected) }
-    catch { return [] }
+  let blocked = false, wasConnected = false
+  const status = document.createElement('output')
+  status.id = 'pad-status'
+  status.setAttribute('aria-live','polite')
+  const game = document.getElementById('game')
+  const host = document.querySelector('main .hero small') || document.querySelector('main')
+  if (game) {
+    status.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);top:max(3px,env(safe-area-inset-top));z-index:30;pointer-events:none;padding:3px 10px;border-radius:14px;background:#21234ee6;color:white;font:600 12px/1.5 system-ui;text-align:center;width:max-content;max-width:94vw'
+    document.body.append(status)
+  } else if (host) {
+    status.style.cssText = 'display:block;margin:.5rem auto;font:600 .85rem/1.6 system-ui'
+    host.append(status)
   }
+  function raw() {
+    try {
+      const list = Array.from(navigator.getGamepads()).filter(p => p?.connected)
+      blocked = false
+      return list
+    } catch { blocked = true; return [] }
+  }
+  function report(devices) {
+    const pad = devices.find(p=>p.index===active) || devices[0]
+    const screen = game && document.querySelector('.pr-screens,.pr-settings')
+    const detail = !game || screen?.matches('.pr-settings,.pr-screens--boot,.pr-screens--title')
+    const message = !navigator.getGamepads
+      ? (en?'Gamepad API unavailable. Use HTTPS and update your browser.':'ゲームパッド非対応。HTTPSとブラウザの更新を確認してください')
+      : blocked ? (en?'Gamepad access blocked. Open in a separate tab.':'ゲームパッドの使用が制限されています。別タブで開いてください')
+      : !document.hasFocus() ? (en?'Focus this tab':'このタブを選択してください')
+      : pad ? (/xbox|xinput|045e/i.test(pad.id)?'Xbox ':'') + (en?'Connected':'接続中') +
+        (detail ? ' · '+(profile(pad).length ? (en?'Custom':'設定済み') : pad.mapping || (en?'Non-standard':'非標準')) +
+        ' · '+pad.buttons.length+(en?' buttons':'ボタン')+' / '+pad.axes.length+(en?' axes':'軸') : '')
+      : (wasConnected ? (en?'Disconnected. ':'切断しました。') : (en?'Not detected. ':'未認識。')) +
+        (en?'Check USB or Bluetooth and press A.':'USB・Bluetoothの接続を確認して A を押してください')
+    if (pad) wasConnected = true
+    const hide = !!game && !screen && (!wasConnected || !!pad)
+    if (status.hidden !== hide) status.hidden = hide
+    if (status.textContent !== '🎮 '+message) status.textContent = '🎮 '+message
+  }
+  if (!navigator.getGamepads) { report([]); return }
+
   function profile(pad) {
     const id = key(pad)
     if (!profiles.has(id)) {
@@ -31,6 +66,9 @@
   }
   function normalize(pad) {
     const map = profile(pad)
+    // Windows DirectInput layout with shared triggers, Rx/Ry and a POV hat.
+    const sharedZ = !pad.mapping && !map.length && /xbox|xinput|vendor: 045e|045e[:-]/i.test(pad.id) &&
+      [10,11].includes(pad.buttons.length) && pad.axes.length === 10
     const buttons = names.map((_, i) => {
       const source = map[i] ?? i
       if (map[i] == null && map.includes(i)) return released
@@ -42,6 +80,12 @@
       return pad.buttons[source] || released
     })
     const axes = Array.from(pad.axes)
+    if (sharedZ) {
+      const trigger = value => ({pressed:value > .55, value:Math.max(0,value)})
+      buttons.splice(6,6,trigger(axes[2]),trigger(-axes[2]),...pad.buttons.slice(6,10))
+      axes[2] = pad.axes[3]
+      axes[3] = pad.axes[4]
+    }
     for (const source of map) {
       if (typeof source === 'string') axes[Number(source.split(':')[0])] = 0
     }
@@ -166,8 +210,10 @@
   }
   function poll(now) {
     requestAnimationFrame(poll)
-    if (document.hidden || !document.hasFocus()) { states.clear(); return }
+    if (document.hidden) { states.clear(); return }
+    if (!document.hasFocus()) { report([]); states.clear(); return }
     const devices = raw()
+    report(devices)
     if (setup) return setup(devices)
     for (const index of states.keys()) if (!devices.some(p => p.index === index)) { states.delete(index); centered.delete(index) }
     if (!devices.length) { tip?.remove(); active = undefined; return }
@@ -175,6 +221,8 @@
       if (physical.axes[6] === 0 && physical.axes[7] === 0) centered.add(physical.index)
       const pad = normalize(physical)
       const previous = states.get(pad.index)
+      if (pad.axes.slice(2,4).some(v=>Math.abs(v)>.3) || pad.buttons.slice(6,8).some(b=>b.value>.25))
+        active = pad.index
       const down = new Set(names.filter((_,i) => pad.buttons[i].pressed || pad.buttons[i].value > .55))
       const [x,y] = pad.axes
       if (![...down].some(k => ['up','down','left','right'].includes(k))) {

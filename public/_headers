@@ -4,3 +4,11 @@
   Cache-Control: public, max-age=86400
 /sw.js
   Cache-Control: no-cache
+/rush-pad.js
+  Cache-Control: no-cache
+/analytics.js
+  Cache-Control: no-cache
+/play/
+  Cache-Control: no-cache
+/
+  Cache-Control: no-cache

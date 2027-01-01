@@ -165,8 +165,12 @@ describe('buildServiceWorker', () => {
     expect(SW_TEMPLATE).toContain('(await digestResponse(cached)) === expected');
     expect(SW_TEMPLATE).toContain('cache.delete(key)');
     expect(SW_TEMPLATE).toContain('readVerified(path)');
-    expect(SW_TEMPLATE).toContain("path === '' || path === 'play/'");
-    expect(SW_TEMPLATE).toContain("readVerified(path + 'index.html')");
+    expect(SW_TEMPLATE).toContain("['', 'play/', 'index.html', 'play/index.html']");
+    const navigation = SW_TEMPLATE.indexOf("request.mode === 'navigate'");
+    const network = SW_TEMPLATE.indexOf("fetch(request, { cache: 'no-cache' })", navigation);
+    const offline = SW_TEMPLATE.indexOf("readVerified(path.endsWith('index.html')", navigation);
+    expect(network).toBeGreaterThan(navigation);
+    expect(offline).toBeGreaterThan(network);
   });
 
   it('never stores an unverified network body on the read path', () => {

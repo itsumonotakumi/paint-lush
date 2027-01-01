@@ -918,3 +918,100 @@ describe('credits screen', () => {
     expect(root.childElementCount).toBe(0);
   });
 });
+
+describe('Xbox controller flow', () => {
+  it('drives the real adapter and router through menus, settings, setup, loading and results', async () => {
+    vi.useFakeTimers();
+    const root = document.createElement('div');
+    const canvas = document.createElement('canvas');
+    canvas.id = 'game';
+    document.body.append(canvas, root);
+    roots.push(canvas, root);
+    const h = harness();
+    const { createRouter } = await import('../../app/router');
+    const { createSettingsScreen } = await import('./settings');
+    const { installPadMenu } = await import('../../padMenu');
+    const router = createRouter(root, { ...createScreens(), settings: createSettingsScreen() }, () => h.ctx);
+    const pad = {
+      index: 1, id: 'Xbox Wireless Controller', connected: true, mapping: 'standard',
+      buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })),
+      axes: [0, 0, 0, 0],
+    };
+    let denied = false;
+    const read = () => {
+      if (denied) throw new Error('blocked');
+      return [null, pad.connected ? pad : null];
+    };
+    vi.stubGlobal('navigator', { getGamepads: read });
+    vi.spyOn(document, 'hasFocus').mockReturnValue(true);
+    const rects = Object.assign([new DOMRect(0, 0, 120, 30)], { item: () => null });
+    vi.spyOn(HTMLElement.prototype, 'getClientRects').mockReturnValue(rects);
+    vi.spyOn(HTMLElement.prototype, 'scrollIntoView').mockImplementation(() => {});
+    const step = () => vi.advanceTimersByTime(18);
+    const key = (i: number) => {
+      pad.buttons[i] = { pressed: true, value: 1 };
+      step();
+      pad.buttons[i] = { pressed: false, value: 0 };
+      step();
+    };
+    const choose = (selector: string) => {
+      for (let i = 0; i < 48 && !document.activeElement?.matches(selector); i++) key(5);
+      expect(document.activeElement?.matches(selector), selector).toBe(true);
+      key(0);
+    };
+    try {
+      const adapter = '../../rush-pad.js';
+      await import(adapter);
+      installPadMenu(router);
+      router.go('boot');
+      step();
+      const status = document.querySelector('#pad-status');
+      expect(status?.textContent).toContain('Xbox');
+      pad.connected = false;
+      step();
+      expect(status?.textContent).toContain('切断');
+      denied = true;
+      step();
+      expect(status?.textContent).toContain('制限');
+      denied = false;
+      pad.connected = true;
+      step();
+      expect(status?.textContent).toContain('接続中');
+      key(0);
+      expect(router.current()).toBe('title');
+      key(0);
+      expect(router.current()).toBe('menu');
+      choose('.pr-menu__button--settings');
+      expect(router.current()).toBe('settings');
+      key(1);
+      choose('.pr-menu__button--tutorial');
+      vi.advanceTimersByTime(850);
+      expect(h.starts).toContain('tutorial');
+      router.go('menu');
+      choose('.pr-menu__button--battle');
+      choose('.pr-character-card:not(.is-selected)');
+      choose('[data-value="neon-town"]');
+      choose('[data-value="iro-shuriken"]');
+      key(9);
+      vi.advanceTimersByTime(850);
+      expect(h.starts.at(-1)).toMatchObject({ stageId: 'neon-town', weaponId: 'iro-shuriken' });
+      router.go('result', { kind: 'result', result: matchResult(), localId: 1, teams: TEAMS });
+      key(1);
+      expect(router.current()).toBe('menu');
+      pad.mapping = '';
+      pad.buttons.length = 10;
+      pad.axes = [0, 0, -1, 0.65, -0.75, 0, 0, 0, 0, 3.29];
+      pad.buttons[7] = { pressed: true, value: 1 };
+      const mapped = window.rushPad?.read()[0];
+      expect(mapped?.buttons[9]?.pressed).toBe(true);
+      expect(mapped?.buttons[7]?.value).toBe(1);
+      expect(mapped?.axes.slice(2, 4)).toEqual([0.65, -0.75]);
+    } finally {
+      router.clear();
+      vi.clearAllTimers();
+      document.querySelector('#pad-status')?.remove();
+      document.querySelector('[data-pad-setup]')?.remove();
+      delete window.rushPad;
+    }
+  });
+});
