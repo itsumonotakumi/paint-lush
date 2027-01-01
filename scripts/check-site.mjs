@@ -9,6 +9,14 @@ const pages = new Set(locs);
 assert.equal(pages.size, locs.length);
 assert(pages.has(origin + '/') && pages.has(origin + '/en/'));
 const titles = new Set();
+const descriptions = new Set();
+const topics = new Map([
+  ['/', ['無料', '陣取りゲーム']],
+  ['/guide/', ['ブラウザ', '色塗りゲーム']],
+  ['/tips/', ['インクバトル', '無料']],
+  ['/mobile/', ['スマホ', '陣取りゲーム']],
+]);
+for (const path of topics.keys()) assert(pages.has(origin + path), path);
 for (const url of pages) {
   assert(url.startsWith(origin + '/') && url.endsWith('/'));
   const path = new URL(url).pathname;
@@ -43,10 +51,29 @@ for (const url of pages) {
   assert.equal(page.description, attr('meta[name=description]'));
   assert.equal(doc.title, attr('meta[property="og:title"]'));
   assert.equal(page.description, attr('meta[name="twitter:description"]'));
+  assert.equal(page.description, attr('meta[property="og:description"]'));
+  assert.equal(doc.title, attr('meta[name="twitter:title"]'));
+  assert.equal(url, attr('meta[property="og:url"]'));
+  assert(page.description && !descriptions.has(page.description), path);
+  descriptions.add(page.description);
+  assert.equal(page.about['@id'], origin + '/#game');
+  assert(attr('meta[name=robots]').split(',').includes('index'));
+  assert.equal(attr('a.play', 'href'), base + 'play/');
+  for (const term of topics.get(path) || []) {
+    assert(page.description.includes(term), path + ' description: ' + term);
+    assert(doc.querySelector('main').textContent.includes(term), path + ' body: ' + term);
+  }
   const image = new URL(attr('meta[property="og:image"]'));
   assert.equal(image.origin, origin);
   assert(existsSync('dist' + image.pathname));
   if (path === '/') {
+    for (const target of topics.keys()) {
+      if (target !== '/') assert(doc.querySelector('main a[href="' + base + target.slice(1) + '"]'), target);
+    }
+    const game = graph.find((item) => item['@id'] === page.about['@id']);
+    assert.equal(game.offers.price, 0);
+    assert.equal(game.isAccessibleForFree, true);
+    assert(existsSync('dist' + new URL(game.screenshot).pathname));
     const questions = graph.find((item) => item['@type'] === 'FAQPage').mainEntity;
     for (const q of questions) {
       assert(doc.body.textContent.includes(q.name));
