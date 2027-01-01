@@ -324,6 +324,10 @@ blockquote {
     gap: 26px;
   }
 }
+footer .contact {
+  flex-basis: 100%;
+  overflow-wrap: anywhere;
+}
 footer {
   flex-wrap: wrap;
   gap: 8px;

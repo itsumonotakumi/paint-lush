@@ -306,7 +306,7 @@ ${home ? `<link rel="alternate" hreflang="ja" href="${origin}"><link rel="altern
 <header><a class="brand" href="@BASE@"><img src="@BASE@icon.svg" width="36" height="36" alt="">PAINT RUSH!</a>
 <nav>${en ? link('', '日本語') : link('guide/', '遊び方') + link('tips/', '攻略') + link('en/', 'English')}</nav></header>
 <main>${home ? body : `<article><nav aria-label="パンくず">${link('', name)}　›　${heading}</nav><h1>${heading}</h1><p>${intro}</p>${body}<p>${play()}</p></article>`}</main>
-<footer>${link('', name)} · ${link('updates/', '更新履歴')} · <a href="https://github.com/itsumonotakumi/paint-lush">GitHub</a></footer>
+<footer>${link('', name)} · ${link('updates/', '更新履歴')} · <a href="https://github.com/itsumonotakumi/paint-lush">GitHub</a><div class="contact">${en ? 'Contact' : 'お問い合わせ'}　<a href="https://x.com/Itutaku3D" target="_blank" rel="noopener noreferrer">X @Itutaku3D</a> · <a href="https://www.threads.com/@itsumonotakumi" target="_blank" rel="noopener noreferrer">Threads @itsumonotakumi</a></div><small lang="ja">© 2027 いつもの匠</small></footer>
 </body></html>`.replaceAll('@BASE@', base);
 }
 

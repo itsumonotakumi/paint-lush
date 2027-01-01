@@ -66,7 +66,24 @@ export function createCreditsScreen(): IScreen {
       version.className = 'pr-credits__note pr-credits__version';
       version.textContent = `バージョン v${APP_VERSION}`;
 
-      card.append(game, list, note, version);
+      const copyright = document.createElement('p');
+      copyright.className = 'pr-credits__note';
+      copyright.textContent = '© 2027 いつもの匠';
+      const contact = document.createElement('p');
+      contact.className = 'pr-credits__note';
+      contact.append('お問い合わせ　');
+      for (const [label, url] of [
+        ['X @Itutaku3D', 'https://x.com/Itutaku3D'],
+        ['Threads @itsumonotakumi', 'https://www.threads.com/@itsumonotakumi'],
+      ] as const) {
+        const link = document.createElement('a');
+        link.href = url;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.textContent = label;
+        contact.append(link, ' ');
+      }
+      card.append(game, list, note, version, contact, copyright);
 
       const back = document.createElement('button');
       back.type = 'button';

@@ -65,7 +65,9 @@ export function createBootScreen(): IScreen {
       };
       button.addEventListener('click', onStart);
 
-      panel.append(paint, logo, jp, button, note);
+      const copyright = document.createElement('small');
+      copyright.textContent = '© 2027 いつもの匠';
+      panel.append(paint, logo, jp, button, note, copyright);
       screen.append(panel);
       root.append(screen);
       host = screen;
