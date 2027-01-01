@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
-const css = readFileSync(new URL('./ui.css', import.meta.url), 'utf8');
+const css = readFileSync(new URL('./ui.css', import.meta.url), 'utf8').replaceAll('\r\n', '\n');
 
 function declarations(selector: string): string {
   return declarationsIn(css, selector);

@@ -37,7 +37,8 @@ function* walk(dir) {
 }
 
 let findings = 0;
-for (const file of walk('src')) {
+for (const nativePath of walk('src')) {
+  const file = nativePath.replaceAll('\\', '/');
   const isTest = file.endsWith('.test.ts');
   const isHeadless = /^src\/(core|game)\//.test(file);
   const isServiceWorker = file.startsWith('src/sw/');

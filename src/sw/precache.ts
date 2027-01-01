@@ -18,7 +18,8 @@ export const SW_TEMPLATE = `/* Paint Rush service worker. Generated at build tim
 
 const CACHE_PREFIX = 'paint-rush-';
 const VERSION = __PAINT_RUSH_VERSION__;
-const CACHE_NAME = CACHE_PREFIX + VERSION;
+// Isolate entries from workers that cached redirected HTML under the same digest.
+const CACHE_NAME = CACHE_PREFIX + 'v2-' + VERSION;
 const PRECACHE_DIGESTS = __PAINT_RUSH_DIGESTS__;
 const PRECACHE_FILES = Object.keys(PRECACHE_DIGESTS);
 const DIGEST_PATTERN = /^[0-9a-f]{64}$/;
@@ -60,9 +61,16 @@ async function precache() {
       const expected = expectedDigest(path);
       if (expected === null) throw new Error('precache entry has no digest');
       const url = scopedUrl(path);
-      const response = await fetch(url, { cache: 'no-store' });
+      // A redirected response cannot satisfy a navigation with redirect mode "manual".
+      // Keep the bundle path as the digest/cache key, but fetch the canonical page.
+      const page = path === 'index.html' || path === 'play/index.html';
+      const source = page ? new URL('./', url).href : url;
+      const response = await fetch(source, { cache: 'no-store', redirect: 'error' });
       if (!response.ok) throw new Error('precache request failed');
       const actual = await digestResponse(response);
+      // Edge-injected HTML must stay network-only. Still activate the fixed
+      // worker so an older cache cannot keep breaking navigations.
+      if (page && actual !== expected) continue;
       if (actual !== expected) throw new Error('precache integrity check failed');
       await cache.put(url, response);
     }
@@ -112,7 +120,7 @@ async function readVerified(path) {
   const key = scopedUrl(path);
   const cache = await caches.open(CACHE_NAME);
   const cached = await cache.match(key);
-  if (!cached) return null;
+  if (!cached || cached.redirected) return null;
   let valid = false;
   try {
     valid = (await digestResponse(cached)) === expected;
@@ -129,7 +137,7 @@ async function readVerified(path) {
 async function refreshVerified(path, request) {
   const response = await fetch(request);
   const expected = expectedDigest(path);
-  if (expected === null || !response.ok) return response;
+  if (expected === null || !response.ok || response.redirected) return response;
   try {
     if ((await digestResponse(response)) !== expected) return response;
     const cache = await caches.open(CACHE_NAME);

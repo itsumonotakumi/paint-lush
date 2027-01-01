@@ -67,11 +67,16 @@
   function normalize(pad) {
     const map = profile(pad)
     // Windows DirectInput layout with shared triggers, Rx/Ry and a POV hat.
-    const sharedZ = !pad.mapping && !map.length && /xbox|xinput|vendor: 045e|045e[:-]/i.test(pad.id) &&
+    const sharedZ = !pad.mapping && /xbox|xinput|vendor: 045e|045e[:-]/i.test(pad.id) &&
       [10,11].includes(pad.buttons.length) && pad.axes.length === 10
     const buttons = names.map((_, i) => {
-      const source = map[i] ?? i
-      if (map[i] == null && map.includes(i)) return released
+      // Custom bindings refer to raw inputs. Keep the device layout for skipped steps.
+      if (sharedZ && map[i] == null && (i === 6 || i === 7)) {
+        const value = Math.max(0, pad.axes[2] * (i === 6 ? 1 : -1))
+        return {pressed:value > .55, value}
+      }
+      const source = map[i] ?? (sharedZ && i >= 8 && i <= 11 ? i - 2 : i)
+      if (map[i] == null && map.includes(source)) return released
       if (typeof source === 'string') {
         const [axis, sign, rest] = source.split(':').map(Number)
         const value = ((pad.axes[axis] ?? rest) - rest) * sign
@@ -80,14 +85,12 @@
       return pad.buttons[source] || released
     })
     const axes = Array.from(pad.axes)
-    if (sharedZ) {
-      const trigger = value => ({pressed:value > .55, value:Math.max(0,value)})
-      buttons.splice(6,6,trigger(axes[2]),trigger(-axes[2]),...pad.buttons.slice(6,10))
-      axes[2] = pad.axes[3]
-      axes[3] = pad.axes[4]
-    }
     for (const source of map) {
       if (typeof source === 'string') axes[Number(source.split(':')[0])] = 0
+    }
+    if (sharedZ) {
+      axes[2] = axes[3]
+      axes[3] = axes[4]
     }
     // Generic Bluetooth pads can expose a hat switch or two digital axes.
     if (pad.mapping === '' && !map.slice(12).some(v => v != null)) {

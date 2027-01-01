@@ -4,7 +4,10 @@ import { Window } from 'happy-dom';
 
 const origin = 'https://paintrush.takumilab.jp';
 const base = process.argv[2] || '/';
-const locs = [...readFileSync('dist/sitemap.xml', 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+const xml = readFileSync('dist/sitemap.xml', 'utf8');
+assert(xml.includes('xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"'));
+const entries = [...xml.matchAll(/<url>([\s\S]*?)<\/url>/g)].map((m) => m[1]);
+const locs = entries.map((entry) => entry.match(/<loc>([^<]+)<\/loc>/)[1]);
 const pages = new Set(locs);
 assert.equal(pages.size, locs.length);
 assert(pages.size >= 21);
@@ -37,7 +40,8 @@ for (const url of pages) {
   const attr = (selector, key = 'content') => doc.querySelector(selector)?.getAttribute(key);
   assert.equal(attr('link[rel=canonical]', 'href'), url);
   for (const target of ['rush', 'blockrush', 'mergerush', 'drumrush']) {
-    assert(doc.querySelector('a[href="https://' + target + '.takumilab.jp/"]'), path);
+    const suffix = path === '/en/' && target !== 'drumrush' ? (target === 'mergerush' ? 'en' : 'en/') : '';
+    assert(doc.querySelector('a[href="https://' + target + '.takumilab.jp/' + suffix + '"]'), path);
   }
   assert(doc.querySelector('a[href="https://x.com/Itutaku3D"]'));
   assert(doc.querySelector('a[href="https://www.threads.com/@itsumonotakumi"]'));
@@ -67,6 +71,15 @@ for (const url of pages) {
   const graph = JSON.parse(doc.querySelector('script[type="application/ld+json"]').textContent)['@graph'];
   const page = graph.find((item) => item['@type'] === 'WebPage');
   assert.equal(page.url, url);
+  const id = path === '/' || path === '/en/' ? 'battle' : path.match(/^\/(?:characters|stages)\/([^/]+)\/$/)?.[1];
+  const expected = id ? origin + '/media/' + id + '.webp' : undefined;
+  const entry = entries[locs.indexOf(url)];
+  assert.equal(entry.match(/<image:loc>([^<]+)<\/image:loc>/)?.[1], expected, url);
+  assert.equal(page.primaryImageOfPage?.contentUrl, expected, url);
+  if (id) {
+    assert.equal(page.primaryImageOfPage['@type'], 'ImageObject');
+    assert(doc.querySelector(`main img[src="${base}media/${id}.webp"][alt]:not([alt=""])`), url);
+  }
   assert.equal(page.name, doc.title);
   assert.equal(page.description, attr('meta[name=description]'));
   assert.equal(doc.title, attr('meta[property="og:title"]'));

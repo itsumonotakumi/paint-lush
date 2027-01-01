@@ -1006,6 +1006,21 @@ describe('Xbox controller flow', () => {
       expect(mapped?.buttons[9]?.pressed).toBe(true);
       expect(mapped?.buttons[7]?.value).toBe(1);
       expect(mapped?.axes.slice(2, 4)).toEqual([0.65, -0.75]);
+      pad.id = 'Xbox One Controller';
+      const profile = 'rush-pad-v1:' + pad.id + ':';
+      localStorage.setItem(profile, JSON.stringify([1, 0]));
+      try {
+        pad.buttons[1] = { pressed: true, value: 1 };
+        pad.axes[9] = -1;
+        const custom = window.rushPad?.read()[0];
+        expect(custom?.buttons[0]?.pressed).toBe(true);
+        expect(custom?.buttons[9]?.pressed).toBe(true);
+        expect(custom?.buttons[12]?.pressed).toBe(true);
+        expect(custom?.buttons[7]?.value).toBe(1);
+        expect(custom?.axes.slice(2, 4)).toEqual([0.65, -0.75]);
+      } finally {
+        localStorage.removeItem(profile);
+      }
     } finally {
       router.clear();
       vi.clearAllTimers();

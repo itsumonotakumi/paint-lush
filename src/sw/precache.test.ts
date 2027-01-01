@@ -1,3 +1,5 @@
+/// <reference types="node" />
+import { runInNewContext } from 'node:vm';
 import { describe, expect, it } from 'vitest';
 import iconSvg from '../../public/icon.svg?raw';
 import manifestRaw from '../../public/manifest.webmanifest?raw';
@@ -146,6 +148,44 @@ describe('buildServiceWorker', () => {
       expect(source).toContain(entry.fileName);
       expect(source).toContain(entry.digest);
     }
+  });
+
+  it.each([
+    { path: '', body: 'page' },
+    { path: 'play/', body: 'page' },
+    { path: '', body: 'edge-modified page' },
+  ])('loads /$path with $body without an index.html redirect', async ({ path, body }) => {
+    const scope = 'https://example.test/paint-lush/';
+    const fileName = path + 'index.html';
+    const digest = await sha256Hex(encoder.encode('page'));
+    const source = buildServiceWorker([{ fileName, digest }], VERSION);
+    const requests: string[] = [];
+    const cache = new Map<string, Response>();
+    const worker = { registration: { scope }, location: new URL(scope), addEventListener() {} };
+    const context = {
+      self: worker,
+      URL,
+      crypto,
+      navigation: { mode: 'navigate', url: scope + path },
+      caches: {
+        open: () => ({
+          put: (key: string, response: Response) => cache.set(key, response),
+          match: (key: string) => cache.get(key),
+        }),
+      },
+      fetch: (input: string | Request) => {
+        requests.push(typeof input === 'string' ? input : input.url);
+        return new Response(requests.length === 1 ? body : 'latest page');
+      },
+    };
+    const response: Response = await runInNewContext(
+      source + '\nprecache().then(() => cacheFirst(navigation))',
+      context,
+    );
+    const verified = body === 'page';
+    expect(cache.size).toBe(verified ? 1 : 0);
+    expect(requests).toEqual([scope + path, scope + path]);
+    expect(await response.text()).toBe('latest page');
   });
 
   it('verifies fetched bodies before cache.put on the install path', () => {

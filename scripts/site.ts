@@ -84,7 +84,8 @@ const controls = [
 ];
 const rules =
   'インクで床を塗って、チームの陣地を広げよう。時間切れの瞬間に、より広く塗っていたチームが勝ち！';
-type Page = { path: string; heading: string; intro: string; body: string; en?: boolean };
+type Page = { path: string; heading: string; intro: string; body: string; en?: boolean; imageId?: string };
+const pageImage = (id: string) => origin + 'media/' + id + '.webp';
 const pages: Page[] = [];
 const link = (path: string, label: string) => `<a href="@BASE@${path}">${label}</a>`;
 const photo = (id: string, alt: string) =>
@@ -110,6 +111,7 @@ ${play(en)}<small>${en ? 'No sign-up or install · Japanese game UI' : '登録�
 <figure>${photo('battle', en ? 'Ninja ink battle in Neon Town' : 'ネオン城下町で忍者がインクを放つ4対4の試合画面')}</figure></section>`;
 pages.push({
   path: '',
+  imageId: 'battle',
   heading: name,
   intro: description,
   body:
@@ -127,6 +129,7 @@ ${link('guide/', '動画で見る色塗りゲームの遊び方 →')}<br>${link
 });
 pages.push({
   path: 'en/',
+  imageId: 'battle',
   en: true,
   heading: 'Paint Rush!',
   intro:
@@ -198,6 +201,7 @@ for (const [id, label, reading, intro, detail, practice] of weapons)
 for (const [id, label, intro, opening, finish] of stages)
   pages.push({
     path: 'stages/' + id + '/',
+    imageId: id,
     heading: label + 'の攻略',
     intro,
     body:
@@ -207,6 +211,7 @@ for (const [id, label, intro, opening, finish] of stages)
 for (const c of CHARACTERS)
   pages.push({
     path: 'characters/' + c.id + '/',
+    imageId: c.id,
     heading: c.name,
     intro: `ペイントラッシュ！の忍者・${c.name}を紹介。${c.tagline} 「色取り合戦」での選び方と、試合準備画面での姿を確認できます。`,
     body: `<img class="portrait" src="@BASE@media/${c.id}.webp" alt="${c.name}の試合準備画面での姿" width="229" height="146"><blockquote>「${c.catchphrase}」</blockquote><h2>${c.name}で遊ぶには</h2><p>「色取り合戦」の準備画面で「${c.name}」を選びます。「うしろ」で背中側のデザインも確認できます。どのキャラも移動速度・体力は共通で、3種類すべての武器を使えます。</p><h2>ほかの忍者</h2><div class="roster">${cards}</div>`,
@@ -261,6 +266,9 @@ function render(page: Page, base: string) {
     inLanguage: lang,
     isPartOf: { '@id': site['@id'] },
     about: { '@id': origin + '#game' },
+    ...(page.imageId && {
+      primaryImageOfPage: { '@type': 'ImageObject', contentUrl: pageImage(page.imageId) },
+    }),
     ...(home ? { mainEntity: { '@id': origin + '#game' } } : { breadcrumb: { '@id': url + '#breadcrumb' } }),
   };
   const graph: object[] = [site, web];
@@ -339,8 +347,14 @@ ${home ? `<link rel="alternate" hreflang="ja" href="${origin}"><link rel="altern
 </head><body>
 <header><a class="brand" href="@BASE@"><img src="@BASE@icon.svg" width="36" height="36" alt="">PAINT RUSH!</a>
 <nav>${en ? link('', '日本語') : link('guide/', '遊び方') + link('tips/', '攻略') + link('en/', 'English')}</nav></header>
-<main>${home ? body : `<article><nav aria-label="パンくず">${link('', name)}　›　${heading}</nav><h1>${heading}</h1><p>${intro}</p>${body}<p>${play()}</p></article>`}</main>
-<nav class="series" aria-label="${en ? 'More games' : 'ほかのゲーム'}"><a href="https://rush.takumilab.jp/">RUSH ARCADE</a><a href="https://blockrush.takumilab.jp/">Block Rush</a><a href="https://mergerush.takumilab.jp/">Merge Rush</a><a href="https://drumrush.takumilab.jp/">Drum Rush</a></nav>
+<main>${home ? body + `<section>
+    <h2>${en ? "More free games" : "ほかの無料ゲーム"}</h2>
+    <p><a href="https://blockrush.takumilab.jp/${en ? "en/" : ""}">Block Rush</a> — ${en ? "Clear rows and chain combos against rivals." : "落ちるブロックを並べて連続消しで対戦。"}</p>
+    <p><a href="https://mergerush.takumilab.jp/${en ? "en" : ""}">Merge Rush</a> — ${en ? "Merge blocks and fill orders in three minutes." : "同じブロックを合体させ、3分間で注文を届けよう。"}</p>
+    <p><a href="https://drumrush.takumilab.jp/">Drum Rush</a></p>
+    <p><a href="https://rush.takumilab.jp/${en ? "en/" : ""}">${en ? "Browse all games on Rush Arcade" : "Rush Arcadeで全ゲームを見る"} →</a></p>
+  </section>` : `<article><nav aria-label="パンくず">${link('', name)}　›　${heading}</nav><h1>${heading}</h1><p>${intro}</p>${body}<p>${play()}</p></article>`}</main>
+${home ? "" : `<nav class="series" aria-label="${en ? 'More games' : 'ほかのゲーム'}"><a href="https://rush.takumilab.jp/">RUSH ARCADE</a><a href="https://blockrush.takumilab.jp/">Block Rush</a><a href="https://mergerush.takumilab.jp/">Merge Rush</a><a href="https://drumrush.takumilab.jp/">Drum Rush</a></nav>`}
 <footer>${link('', name)} · ${link('updates/', '更新履歴')} · <a href="https://github.com/itsumonotakumi/paint-lush">GitHub</a><div class="contact">${en ? 'Contact' : 'お問い合わせ'}　<a href="https://x.com/Itutaku3D" target="_blank" rel="noopener noreferrer">X @Itutaku3D</a> · <a href="https://www.threads.com/@itsumonotakumi" target="_blank" rel="noopener noreferrer">Threads @itsumonotakumi</a></div><small lang="ja">© 2027 いつもの匠</small></footer>
 </body></html>`.replaceAll('@BASE@', base);
 }
@@ -358,8 +372,11 @@ export function sitePlugin(): Plugin {
       files.set(
         'sitemap.xml',
         `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${pages.map((page) => '<url><loc>' + origin + page.path + '</loc></url>').join('\n')}
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+${pages.map(({ path, imageId }) => {
+  const image = imageId ? `<image:image><image:loc>${pageImage(imageId)}</image:loc></image:image>` : '';
+  return `<url><loc>${origin + path}</loc>${image}</url>`;
+}).join('\n')}
 </urlset>`,
       );
     },
