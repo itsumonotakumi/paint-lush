@@ -547,7 +547,11 @@ export function createMatchRunner(deps: MatchRunnerDeps): MatchRunner {
     const input: IInputSource = createInputManager(inputDepsWithTouch);
 
     let paused = false;
-    let pauseHeld = false;
+    // A and Menu may still be held when loading completes.
+    const opening = input.poll();
+    let pauseHeld = opening.pause;
+    let blockJump = opening.jump;
+    let padStarted = false;
     let resumeJumpHeld = false;
     let resumeDiveHeld = false;
     let gamepadLost = false;
@@ -604,8 +608,12 @@ export function createMatchRunner(deps: MatchRunnerDeps): MatchRunner {
       // Key releases can be lost while pointer lock exits, so never carry held keys across.
       input.reset();
       accumulator = 0;
-      resumeJumpHeld = false;
-      resumeDiveHeld = false;
+      if (value) {
+        const held = input.poll('paused');
+        resumeJumpHeld = held.jump;
+        resumeDiveHeld = held.dive;
+        pauseHeld = held.pause;
+      }
       syncTouch();
     };
 
@@ -796,16 +804,17 @@ export function createMatchRunner(deps: MatchRunnerDeps): MatchRunner {
       lastTime = time;
 
       if (paused) {
-        const actions = input.poll();
+        const actions = input.poll('paused');
         if (actions.pause && !pauseHeld && input.lastDevice() === 'gamepad') {
+          pauseHeld = true;
           setPaused(false);
-          requestLock();
           return;
         }
         if (actions.jump && !resumeJumpHeld) {
           // Gamepad A (or Space) resumes.
+          blockJump = true;
           setPaused(false);
-          requestLock();
+          if (input.lastDevice() !== 'gamepad') requestLock();
           return;
         }
         if (actions.dive && !resumeDiveHeld) {
@@ -824,6 +833,14 @@ export function createMatchRunner(deps: MatchRunnerDeps): MatchRunner {
         while (accumulator >= FIXED_DT && steps < MAX_STEPS_PER_FRAME) {
           const actions = paused ? emptyActions() : input.poll();
           if (!paused) {
+            if (blockJump) {
+              blockJump = actions.jump;
+              actions.jump = false;
+            }
+            if (!padStarted && input.lastDevice() === 'gamepad') {
+              padStarted = true;
+              hud.showStartGate(false);
+            }
             if (actions.pause && !pauseHeld) setPaused(true, 'ポーズボタンをおしたよ');
             pauseHeld = actions.pause;
           }

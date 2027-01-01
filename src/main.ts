@@ -1,5 +1,5 @@
 import './rush-pad.js';
-import './padMenu';
+import { installPadMenu } from './padMenu';
 import type { AudioContextLike } from './engine/audio/audio';
 import { createAudio } from './engine/audio/audio';
 import { createBgmPlayer } from './engine/audio/bgm/player';
@@ -132,6 +132,7 @@ function boot(): void {
   }));
 
   window.addEventListener('beforeunload', () => runner.dispose());
+  installPadMenu(router);
   router.go('boot');
 
   if (import.meta.env.PROD && 'serviceWorker' in navigator) {

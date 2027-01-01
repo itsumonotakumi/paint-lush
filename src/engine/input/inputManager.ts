@@ -316,7 +316,7 @@ export function createInputManager(deps: InputDeps): IInputSource {
     return null;
   };
 
-  const poll = (): InputActions => {
+  const poll = (context?: 'paused'): InputActions => {
     const actions = emptyActions();
     if (disposed) {
       lookX = 0;
@@ -369,13 +369,14 @@ export function createInputManager(deps: InputDeps): IInputSource {
 
       fire = buttonValue(buttons, 7) > TRIGGER_THRESHOLD;
       // B (1) mirrors the left trigger so the pause overlay can map it to やめる.
-      dive = buttonValue(buttons, 6) > TRIGGER_THRESHOLD || buttonPressed(buttons, 1);
+      dive = buttonPressed(buttons, 1) ||
+        (context !== 'paused' && buttonValue(buttons, 6) > TRIGGER_THRESHOLD);
       jump = buttonPressed(buttons, 0);
       sub = buttonPressed(buttons, 5);
       special = buttonPressed(buttons, 3);
       pause = buttonPressed(buttons, 9);
 
-      let padActive = stickX !== 0 || stickY !== 0 || lookStick.x !== 0 || lookStick.y !== 0;
+      let padActive = fire || dive || stickX !== 0 || stickY !== 0 || lookStick.x !== 0 || lookStick.y !== 0;
       if (!padActive) {
         for (let i = 0; i < buttons.length; i += 1) {
           const button = buttons[i];
